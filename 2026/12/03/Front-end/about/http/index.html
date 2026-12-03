@@ -1,0 +1,1647 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head><link rel="preload" href="/fonts/iconfont.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://lib.baomitu.com" crossorigin><link rel="dns-prefetch" href="//lib.baomitu.com"><link rel="preload" as="image" href="/img/webp/homeBg.webp" type="image/webp" fetchpriority="high">
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/icons/bk.png">
+  <link rel="icon" href="/img/icons/bk.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="汪邹">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="从&quot;是什么&quot;到&quot;怎么工作&quot;再到&quot;每个字段&quot;——按从简入深的顺序彻底讲透 HTTP：报文结构、方法、状态码、全部常用头部字段、缓存、Cookie&#x2F;Token、HTTPS、HTTP&#x2F;1.1 到 HTTP&#x2F;3 的演进，以及前端日常排查实战">
+<meta property="og:type" content="article">
+<meta property="og:title" content="http">
+<meta property="og:url" content="https://easywz.github.io/2026/12/03/Front-end/about/http/index.html">
+<meta property="og:site_name" content="WZ&#39;s blog">
+<meta property="og:description" content="从&quot;是什么&quot;到&quot;怎么工作&quot;再到&quot;每个字段&quot;——按从简入深的顺序彻底讲透 HTTP：报文结构、方法、状态码、全部常用头部字段、缓存、Cookie&#x2F;Token、HTTPS、HTTP&#x2F;1.1 到 HTTP&#x2F;3 的演进，以及前端日常排查实战">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://easywz.github.io/img/webp/homeBg.webp">
+<meta property="article:published_time" content="2026-12-03T02:52:05.000Z">
+<meta property="article:modified_time" content="2026-12-03T06:01:40.387Z">
+<meta property="article:author" content="汪邹">
+<meta property="article:tag" content="前端">
+<meta property="article:tag" content="网络">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://easywz.github.io/img/webp/homeBg.webp">
+  
+  
+  
+  <title>http - WZ&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="/css/iconfont.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"easywz.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js"  defer></script>
+  
+
+
+  
+<!-- hexo injector head_end start --><script>(function(){try{var s=localStorage.getItem("Fluid_Color_Scheme");if(s==="dark"||s==="light"){document.documentElement.setAttribute("data-user-color-scheme",s)}}catch(e){}})();</script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>人生在勤，不索何获</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/webp/homeBg.webp') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="http"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-03 10:52" pubdate>
+          2026年12月3日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          65 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">http</h1>
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    本文最后更新于 2026年12月3日 下午
+                  
+                
+              </p>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="1-HTTP-到底是什么"><a href="#1-HTTP-到底是什么" class="headerlink" title="1. HTTP 到底是什么"></a>1. HTTP 到底是什么</h2><ol>
+<li><p>HTTP（HyperText Transfer Protocol，超文本传输协议）是一个<strong>应用层协议</strong>，规定了浏览器（客户端）和服务器之间如何”对话”：发什么格式的请求、回什么格式的响应、每个字段是什么意思。</p>
+</li>
+<li><p>用三句话理解它：</p>
+<ol>
+<li><strong>一问一答</strong>：客户端发请求（Request），服务器回响应（Response），一来一回完成一次通信，这是它最核心的交互模型；</li>
+<li><strong>传输的是超文本</strong>：不限于 HTML，图片、JSON、视频流、文件，只要能用字节表示的内容都能传（所以现在叫”超<strong>文本</strong>“更像历史遗留名）；</li>
+<li><strong>它自己不管传输</strong>：HTTP 只定义”说什么”，”怎么送到”交给下层的 TCP（HTTP&#x2F;3 之前），就像写信内容和你选哪家快递是两码事。</li>
+</ol>
+</li>
+<li><p>它在网络协议栈中的位置：</p>
+ <figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs nix">应用层    HTTP <span class="hljs-symbol">/</span> WebSocket <span class="hljs-symbol">/</span> DNS     ← 协议内容（本文）<br>传输层    TCP <span class="hljs-symbol">/</span> UDP                  ← 保证字节可靠送达<br>网络层    IP                         ← 寻址、路由到目标机器<br>链路层    以太网 <span class="hljs-symbol">/</span> Wi-Fi             ← 物理传输<br></code></pre></td></tr></table></figure></li>
+<li><p>两个与生俱来的特性，直接决定了后面一大半知识点的存在：</p>
+<ol>
+<li><strong>无状态（Stateless）</strong>：服务器不记得”上一个请求是谁发的”。每次请求都是初次见面，这个设计减轻了服务器负担、方便水平扩展，但也让”登录态”成了难题——于是有了 Cookie、Session、Token（见第 8 章）；</li>
+<li><strong>明文传输</strong>：内容不加密，抓包直接可读。调试方便，但存在被窃听、篡改、冒充的风险——于是有了 HTTPS（见第 9 章）。</li>
+</ol>
+</li>
+<li><p>为什么前端必须吃透它：调接口看的是 HTTP、性能优化的缓存和压缩在 HTTP 层、跨域是 HTTP 头的游戏、线上问题第一现场往往就在 Network 面板里。<strong>HTTP 是前端离”计算机系统”最近的一扇窗。</strong></p>
+</li>
+</ol>
+<h2 id="2-一次-HTTP-请求的完整旅程"><a href="#2-一次-HTTP-请求的完整旅程" class="headerlink" title="2. 一次 HTTP 请求的完整旅程"></a>2. 一次 HTTP 请求的完整旅程</h2><p>在浏览器地址栏敲下 URL 到页面展示，中间发生了什么（这是所有细节的总纲）：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs markdown"><span class="hljs-bullet">1.</span> URL 解析          https://example.com:443/api/user?id=1<br><span class="hljs-bullet">2.</span> DNS 解析          域名 → IP（浏览器缓存→系统缓存→路由器→DNS 服务器逐级查询）<br><span class="hljs-bullet">3.</span> TCP 三次握手      客户端与服务器建立可靠连接（SYN → SYN+ACK → ACK）<br><span class="hljs-bullet">4.</span> TLS 握手          （HTTPS 才有）协商加密算法、验证证书、交换密钥<br><span class="hljs-bullet">5.</span> 发送 HTTP 请求    组装报文：请求行 + 请求头 + 请求体<br><span class="hljs-bullet">6.</span> 服务器处理        路由 → 查库/计算 → 组装响应报文<br><span class="hljs-bullet">7.</span> 返回 HTTP 响应    状态行 + 响应头 + 响应体<br><span class="hljs-bullet">8.</span> 浏览器处理        解析 HTML → 构建 DOM/CSSOM → 遇到资源再次发起 HTTP 请求 → 渲染<br><span class="hljs-bullet">9.</span> 连接复用或关闭    keep-alive 复用 / 四次挥手关闭<br></code></pre></td></tr></table></figure>
+
+<ol>
+<li>其中第 3、4 步是”建立管道”，第 5～7 步才是 HTTP 协议本身的舞台；</li>
+<li>性能优化的很多手段本质上是在缩短这条链路：<strong>DNS 预解析</strong>省第 2 步、<strong>连接复用&#x2F;HTTP2 多路复用</strong>省第 3 步、<strong>CDN</strong> 让第 3～6 步物理上更近、<strong>缓存</strong>直接跳过第 5～7 步、<strong>gzip&#x2F;brotli</strong> 压缩第 7 步的体积。</li>
+</ol>
+<h2 id="3-报文结构：HTTP-的”语法”"><a href="#3-报文结构：HTTP-的”语法”" class="headerlink" title="3. 报文结构：HTTP 的”语法”"></a>3. 报文结构：HTTP 的”语法”</h2><p>HTTP&#x2F;1.1 的报文是<strong>纯文本</strong>（HTTP&#x2F;2 改为二进制帧，见第 10 章），由三段构成，用 CRLF（<code>\r\n</code>）分隔。</p>
+<ol>
+<li><p><strong>请求报文</strong>结构：</p>
+ <figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs routeros">&lt;请求行：方法 URL HTTP版本&gt;        ← <span class="hljs-built_in">GET</span> /api/user?<span class="hljs-attribute">id</span>=1 HTTP/1.1<br>&lt;请求头：key: value 逐行排列&gt;      ← Host、User-Agent、Cookie <span class="hljs-built_in">..</span>.<br>&lt;空行&gt;                            ← 一个 CRLF，标志头部结束、正文开始<br>&lt;请求体&gt;                          ← <span class="hljs-built_in">GET</span> 通常为空；POST 放 JSON/表单数据<br></code></pre></td></tr></table></figure></li>
+<li><p>一个真实的 GET 请求（抓包原文）：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/api/user?id=1</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>example.com<br><span class="hljs-attribute">User-Agent</span><span class="hljs-punctuation">: </span>Mozilla/5.0 (Macintosh) Chrome/120.0<br><span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>application/json<br><span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>sid=abc123<br><br></code></pre></td></tr></table></figure></li>
+<li><p>一个真实的 POST 请求（注意空行后的正文）：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">POST</span> <span class="hljs-string">/api/login</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>example.com<br><span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/json<br><span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>37<br><br><span class="language-json"><span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;username&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;wz&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;password&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;123&quot;</span><span class="hljs-punctuation">&#125;</span></span><br></code></pre></td></tr></table></figure></li>
+<li><p><strong>响应报文</strong>结构：把请求行换成<strong>状态行</strong>（<code>HTTP/1.1 200 OK</code>），其余同理；响应体就是 HTML&#x2F;JSON&#x2F;图片字节本身：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-meta">HTTP/1.1</span> <span class="hljs-number">200</span> OK<br><span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/json; charset=utf-8<br><span class="hljs-attribute">Content-Encoding</span><span class="hljs-punctuation">: </span>gzip<br><span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>512<br><br><span class="language-json"><span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;wz&quot;</span><span class="hljs-punctuation">&#125;</span></span><br></code></pre></td></tr></table></figure></li>
+<li><p>头部字段的三个规则：</p>
+<ol>
+<li>格式固定为 <code>字段名: 值</code>，冒号后有个空格；</li>
+<li><strong>不区分大小写</strong>，习惯上首字母大写；</li>
+<li>同名字段可以重复出现（如多个 <code>Set-Cookie</code>），通常按逗号合并理解。</li>
+</ol>
+</li>
+<li><p>空行是报文里最重要的一个字符：解析器读到空行就知道”头部结束了，后面全是正文”——这也是为什么请求体里可以合法地出现任何内容。</p>
+</li>
+</ol>
+<h2 id="4-请求方法：语义远比语法重要"><a href="#4-请求方法：语义远比语法重要" class="headerlink" title="4. 请求方法：语义远比语法重要"></a>4. 请求方法：语义远比语法重要</h2><p>方法（Method）告诉服务器”这次请求想干什么”。全部 9 个：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>语义</th>
+<th>幂等</th>
+<th>安全</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GET</strong></td>
+<td>获取资源</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>提交数据&#x2F;触发处理</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td><strong>PUT</strong></td>
+<td>整体替换资源（不存在则创建）</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td>删除资源</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td><strong>PATCH</strong></td>
+<td>部分更新资源</td>
+<td>否（通常）</td>
+<td>否</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>只要响应头，不要响应体（探活&#x2F;看大小）</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td>询问服务器支持哪些方法（CORS 预检就用它）</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><strong>TRACE</strong></td>
+<td>回显请求（诊断用，生产应禁用）</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td><strong>CONNECT</strong></td>
+<td>建立隧道（HTTPS 代理穿透）</td>
+<td>否</td>
+<td>否</td>
+</tr>
+</tbody></table>
+<ol>
+<li><p>两个关键概念：</p>
+<ol>
+<li><strong>安全（Safe）</strong>：指”不改变服务器状态”，GET&#x2F;HEAD&#x2F;OPTIONS 请求一万次服务器数据也不会变（跟”安全性&#x2F;加密”无关）；</li>
+<li><strong>幂等（Idempotent）</strong>：指”执行一次和执行 N 次效果相同”。GET&#x2F;PUT&#x2F;DELETE 幂等，POST 不幂等——这就是”支付按钮为什么不能做成 POST + 自动重试”的原因：网络超时后重试可能造成重复扣款。</li>
+</ol>
+</li>
+<li><p><strong>GET vs POST</strong>（前端被问烂的题，答语义而非语法）：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>GET</th>
+<th>POST</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语义</td>
+<td>获取资源，不应有副作用</td>
+<td>提交数据，可能改变服务器状态</td>
+</tr>
+<tr>
+<td>参数位置</td>
+<td>URL 查询串 <code>?a=1&amp;b=2</code></td>
+<td>请求体</td>
+</tr>
+<tr>
+<td>浏览器行为</td>
+<td>可缓存、可收藏书签、可留历史记录</td>
+<td>默认不缓存</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>只支持 URL 编码</td>
+<td>任意（由 Content-Type 决定）</td>
+</tr>
+<tr>
+<td>长度</td>
+<td><strong>协议无限制</strong>（浏览器&#x2F;服务器实现有上限）</td>
+<td>理论上由服务器限制</td>
+</tr>
+<tr>
+<td>幂等&#x2F;安全</td>
+<td>幂等且安全</td>
+<td>都不满足</td>
+</tr>
+</tbody></table>
+</li>
+<li><p>三个高频误区：</p>
+<ol>
+<li>“URL 最长 2048 字符”是 IE 时代的<strong>浏览器实现限制</strong>，HTTP 协议本身从未规定长度；</li>
+<li>RFC 并不禁止 GET 带 body，但语义上不鼓励，且部分服务器&#x2F;代理会直接丢弃——别这么干；</li>
+<li>POST 并不比 GET”更安全”——HTTP 明文下两者抓包都一样。真实差异只有：POST 参数不进 URL、不进服务器访问日志、不被人一眼看到。</li>
+</ol>
+</li>
+<li><p><strong>RESTful 风格</strong>一句话：用 URL 表示资源（名词）、用方法表示操作（动词）。<code>GET /users/1</code>（查）、<code>PUT /users/1</code>（全量改）、<code>PATCH /users/1</code>（改某字段）、<code>DELETE /users/1</code>（删），让接口语义自解释。</p>
+</li>
+</ol>
+<h2 id="5-状态码：服务器的”表情”"><a href="#5-状态码：服务器的”表情”" class="headerlink" title="5. 状态码：服务器的”表情”"></a>5. 状态码：服务器的”表情”</h2><p>状态码（Status Code）是响应状态行里的三位数字，第一位表示大类。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>含义</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1xx</strong></td>
+<td>信息提示</td>
+<td>协议流程中间态</td>
+</tr>
+<tr>
+<td><strong>2xx</strong></td>
+<td>成功</td>
+<td>正常返回</td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>重定向&#x2F;缓存命中</td>
+<td>跳转、304</td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>客户端错误</td>
+<td>请求本身有问题</td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>服务端错误</td>
+<td>服务器挂了</td>
+</tr>
+</tbody></table>
+<ol>
+<li><p>前端高频状态码详解：</p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>含义</th>
+<th>前端遇到时的第一反应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100 Continue</td>
+<td>大请求体分两步确认</td>
+<td>几乎不用管，框架透明处理</td>
+</tr>
+<tr>
+<td><strong>101 Switching Protocols</strong></td>
+<td>协议升级成功</td>
+<td>WebSocket 握手成功的标志</td>
+</tr>
+<tr>
+<td><strong>200 OK</strong></td>
+<td>成功</td>
+<td>看响应体</td>
+</tr>
+<tr>
+<td>201 Created</td>
+<td>创建成功</td>
+<td>POST&#x2F;PUT 新建资源后</td>
+</tr>
+<tr>
+<td>204 No Content</td>
+<td>成功但无返回体</td>
+<td>DELETE 成功后的常见返回</td>
+</tr>
+<tr>
+<td><strong>206 Partial Content</strong></td>
+<td>部分内容</td>
+<td>Range 范围请求（视频拖动进度条）</td>
+</tr>
+<tr>
+<td><strong>301 Moved Permanently</strong></td>
+<td>永久重定向</td>
+<td>浏览器&#x2F;搜索引擎会记住新地址</td>
+</tr>
+<tr>
+<td><strong>302 Found</strong></td>
+<td>临时重定向</td>
+<td>登录跳转、短链</td>
+</tr>
+<tr>
+<td>303 See Other</td>
+<td>重定向到另一个地址（用 GET）</td>
+<td>少见</td>
+</tr>
+<tr>
+<td><strong>304 Not Modified</strong></td>
+<td>协商缓存命中</td>
+<td>资源没变，用本地缓存（见第 7 章）</td>
+</tr>
+<tr>
+<td>307 &#x2F; 308</td>
+<td>临时&#x2F;永久重定向，<strong>保留原方法和请求体</strong></td>
+<td>修复 301&#x2F;302 会把 POST 改成 GET 的历史问题</td>
+</tr>
+<tr>
+<td><strong>400 Bad Request</strong></td>
+<td>请求参数&#x2F;格式错误</td>
+<td>先查自己发的参数</td>
+</tr>
+<tr>
+<td><strong>401 Unauthorized</strong></td>
+<td>未认证（没登录&#x2F;token 无效）</td>
+<td>引导登录、刷新 token</td>
+</tr>
+<tr>
+<td><strong>403 Forbidden</strong></td>
+<td>已认证但无权限</td>
+<td>查权限配置，登录也没用</td>
+</tr>
+<tr>
+<td><strong>404 Not Found</strong></td>
+<td>资源不存在</td>
+<td>核对 URL、路由是否发布</td>
+</tr>
+<tr>
+<td>405 Method Not Allowed</td>
+<td>方法不被允许（对只读接口发 POST）</td>
+<td>核对请求方法</td>
+</tr>
+<tr>
+<td>409 Conflict</td>
+<td>资源冲突（重复创建）</td>
+<td>并发&#x2F;重复提交场景</td>
+</tr>
+<tr>
+<td>413 Payload Too Large</td>
+<td>请求体过大</td>
+<td>上传限制</td>
+</tr>
+<tr>
+<td>415 Unsupported Media Type</td>
+<td>Content-Type 不支持</td>
+<td>核对请求头</td>
+</tr>
+<tr>
+<td>429 Too Many Requests</td>
+<td>请求太频繁（限流）</td>
+<td>做退避重试</td>
+</tr>
+<tr>
+<td><strong>500 Internal Server Error</strong></td>
+<td>服务器内部错误</td>
+<td>后端异常，看服务端日志</td>
+</tr>
+<tr>
+<td><strong>502 Bad Gateway</strong></td>
+<td>网关收到无效响应</td>
+<td>后端服务挂了&#x2F;没启动，找运维</td>
+</tr>
+<tr>
+<td><strong>503 Service Unavailable</strong></td>
+<td>服务不可用</td>
+<td>过载或维护中</td>
+</tr>
+<tr>
+<td><strong>504 Gateway Timeout</strong></td>
+<td>网关等后端超时</td>
+<td>后端处理太慢或网络不通</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>301&#x2F;302 的坑</strong>：历史上浏览器收到 301&#x2F;302 会把 POST 重定向后的请求改成 GET（丢请求体）。要严格保留方法就用 307（临时）&#x2F;308（永久）。</p>
+</li>
+<li><p>排查心法：<strong>4xx 先怀疑自己（前端），5xx 先怀疑服务器（后端&#x2F;运维），3xx 看跳转和缓存配置</strong>。</p>
+</li>
+</ol>
+<h2 id="6-HTTP-头部字段大全（核心章节）"><a href="#6-HTTP-头部字段大全（核心章节）" class="headerlink" title="6. HTTP 头部字段大全（核心章节）"></a>6. HTTP 头部字段大全（核心章节）</h2><p>头部（Header）是 HTTP 的”配置面板”，几乎所有的控制和协商都在这里。先建立框架，再逐主题吃透。</p>
+<h3 id="6-1-字段的分类"><a href="#6-1-字段的分类" class="headerlink" title="6.1 字段的分类"></a>6.1 字段的分类</h3><ol>
+<li>按方向和通用性分四类：<ol>
+<li><strong>通用头</strong>：请求响应都能用（<code>Cache-Control</code>、<code>Connection</code>、<code>Date</code>）；</li>
+<li><strong>请求头</strong>：客户端发（<code>Host</code>、<code>User-Agent</code>、<code>Accept</code>、<code>Cookie</code>、<code>Authorization</code>、<code>Referer</code>、<code>If-None-Match</code>）；</li>
+<li><strong>响应头</strong>：服务器发（<code>Server</code>、<code>Set-Cookie</code>、<code>Location</code>、<code>ETag</code>、<code>Access-Control-Allow-Origin</code>）；</li>
+<li><strong>实体头（内容头）</strong>：描述正文（<code>Content-Type</code>、<code>Content-Length</code>、<code>Content-Encoding</code>、<code>Last-Modified</code>）。</li>
+</ol>
+</li>
+<li>按转发方式分两类（代理场景重要）：<ol>
+<li><strong>端到端头</strong>：一路转发到最终接收方（绝大多数字段）；</li>
+<li><strong>逐跳头（Hop-by-hop）</strong>：只对当前这一跳生效，代理要重新生成（<code>Connection</code>、<code>Keep-Alive</code>、<code>Transfer-Encoding</code> 等）。</li>
+</ol>
+</li>
+</ol>
+<h3 id="6-2-内容类字段：传的是什么"><a href="#6-2-内容类字段：传的是什么" class="headerlink" title="6.2 内容类字段：传的是什么"></a>6.2 内容类字段：传的是什么</h3><ol>
+<li><p><strong>Content-Type</strong>：正文的媒体类型（MIME），请求和响应都用，<strong>前后端联调一半的 415&#x2F;解析失败都出在这</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text/html</code></td>
+<td>网页</td>
+</tr>
+<tr>
+<td><code>text/plain</code></td>
+<td>纯文本</td>
+</tr>
+<tr>
+<td><code>text/css</code> &#x2F; <code>application/javascript</code></td>
+<td>样式 &#x2F; 脚本</td>
+</tr>
+<tr>
+<td><code>application/json</code></td>
+<td>接口 JSON（最常用）</td>
+</tr>
+<tr>
+<td><code>application/x-www-form-urlencoded</code></td>
+<td>原生表单提交 <code>a=1&amp;b=2</code></td>
+</tr>
+<tr>
+<td><code>multipart/form-data; boundary=----x</code></td>
+<td>文件上传（boundary 分隔多段）</td>
+</tr>
+<tr>
+<td><code>text/event-stream</code></td>
+<td>SSE 服务器推送</td>
+</tr>
+<tr>
+<td><code>image/webp</code> &#x2F; <code>image/png</code></td>
+<td>图片</td>
+</tr>
+<tr>
+<td><code>application/octet-stream</code></td>
+<td>二进制流（下载）</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>内容协商四件套</strong>（Accept 系列）：客户端声明”我能要什么”，服务器从中挑一个：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>text/html,application/json;q=0.9,*/*;q=0.8   ← 想要什么（q 是权重）<br><span class="hljs-attribute">Accept-Encoding</span><span class="hljs-punctuation">: </span>gzip, deflate, br                   ← 能解什么压缩<br><span class="hljs-attribute">Accept-Language</span><span class="hljs-punctuation">: </span>zh-CN,zh;q=0.9,en;q=0.8             ← 想要什么语言<br></code></pre></td></tr></table></figure>
+<p> 服务器用 <code>Vary: Accept-Encoding</code> 告诉缓存”不同 Accept-Encoding 要分开缓存”。</p>
+</li>
+<li><p><strong>Content-Encoding</strong>：正文用什么压缩（<code>gzip</code>&#x2F;<code>br</code>(Brotli，更小)&#x2F;<code>deflate</code>）。前端收益：文本类资源开 gzip 通常减 70% 体积，br 再省 15-20%。这是 Nginx&#x2F;Webpack 一行配置的事，属于”性价比最高的性能优化”。</p>
+</li>
+<li><p><strong>Content-Length vs Transfer-Encoding: chunked</strong>：</p>
+<ol>
+<li><code>Content-Length</code>：正文多少字节，接收方据此判断”接收完了”；</li>
+<li><code>chunked</code>：不知道总长时（流式生成），把正文切成一块块发，每块标长度，以 0 长度块结尾——大文件下载进度条、SSR 流式渲染都靠它；</li>
+<li>两者互斥，HTTP&#x2F;2 起被帧机制取代。</li>
+</ol>
+</li>
+</ol>
+<h3 id="6-3-缓存类字段（详细机制见第-7-章）"><a href="#6-3-缓存类字段（详细机制见第-7-章）" class="headerlink" title="6.3 缓存类字段（详细机制见第 7 章）"></a>6.3 缓存类字段（详细机制见第 7 章）</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>方向</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Cache-Control</code></td>
+<td>双向</td>
+<td>缓存总开关（最强大、优先级最高）</td>
+</tr>
+<tr>
+<td><code>Expires</code></td>
+<td>响应</td>
+<td>绝对过期时间（HTTP&#x2F;1.0 遗产，受本地时钟影响）</td>
+</tr>
+<tr>
+<td><code>ETag</code> &#x2F; <code>If-None-Match</code></td>
+<td>响应&#x2F;请求</td>
+<td>资源指纹，协商缓存首选</td>
+</tr>
+<tr>
+<td><code>Last-Modified</code> &#x2F; <code>If-Modified-Since</code></td>
+<td>响应&#x2F;请求</td>
+<td>最后修改时间，秒级精度</td>
+</tr>
+<tr>
+<td><code>Pragma: no-cache</code></td>
+<td>请求</td>
+<td>HTTP&#x2F;1.0 遗留兼容</td>
+</tr>
+</tbody></table>
+<ol>
+<li><p><code>Cache-Control</code> 常用指令全表：</p>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>max-age=N</code></td>
+<td>缓存 N 秒内有效（相对时间，不受时钟影响）</td>
+</tr>
+<tr>
+<td><code>s-maxage=N</code></td>
+<td>只对共享缓存（CDN）生效，覆盖 max-age</td>
+</tr>
+<tr>
+<td><code>no-cache</code></td>
+<td>**不是”不缓存”**！是”可以缓存，但用之前必须找服务器验证”</td>
+</tr>
+<tr>
+<td><code>no-store</code></td>
+<td>真·不缓存，敏感数据用它</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>只有浏览器能缓存，CDN 不许存（用户个性化数据）</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>浏览器和 CDN 都可以缓存</td>
+</tr>
+<tr>
+<td><code>must-revalidate</code></td>
+<td>过期后必须验证，不能用过期副本</td>
+</tr>
+<tr>
+<td><code>immutable</code></td>
+<td>资源永不变（配合文件名 hash），刷新都不用验证</td>
+</tr>
+<tr>
+<td><code>stale-while-revalidate=N</code></td>
+<td>过期后 N 秒内可先用旧的、后台异步更新</td>
+</tr>
+</tbody></table>
+</li>
+</ol>
+<h3 id="6-4-连接与主机类字段"><a href="#6-4-连接与主机类字段" class="headerlink" title="6.4 连接与主机类字段"></a>6.4 连接与主机类字段</h3><ol>
+<li><strong>Host</strong>：<code>Host: example.com</code>——HTTP&#x2F;1.1 必填。一台服务器一个 IP 上可能跑多个网站，靠 Host 区分”你要访问哪个站”（虚拟主机），也由此诞生了”基于域名的路由”。</li>
+<li><strong>Connection: keep-alive</strong>：HTTP&#x2F;1.0 关闭、1.1 默认开启。一次 TCP 连接上连续发多个请求，省掉反复握手的开销（浏览器对同域名一般并发开 6 个连接）。</li>
+<li><strong>Upgrade &#x2F; Connection: Upgrade</strong>：协议升级握手，WebSocket 借它从 HTTP “升级”出去（见第 11 章）。</li>
+</ol>
+<h3 id="6-5-认证类字段"><a href="#6-5-认证类字段" class="headerlink" title="6.5 认证类字段"></a>6.5 认证类字段</h3><ol>
+<li><p><strong>Authorization</strong>（请求头）：携带凭证，两种常见形态：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Authorization</span><span class="hljs-punctuation">: </span>Basic dXNlcjpwYXNz         ← Base64(user:pass)，基本认证（少用）<br><span class="hljs-attribute">Authorization</span><span class="hljs-punctuation">: </span>Bearer eyJhbGciOiJIUzI...  ← JWT token（现在的主流）<br></code></pre></td></tr></table></figure></li>
+<li><p><strong>WWW-Authenticate</strong>（响应头）：配合 401 使用，告诉客户端”你要用哪种方式认证”。</p>
+</li>
+<li><p>注意：token 放 Authorization 头比放 URL&#x2F;自定义头的兼容性和语义都更好；放 Cookie 则会被浏览器自动携带（跨域要配 credentials）。</p>
+</li>
+</ol>
+<h3 id="6-6-Cookie-字段（登录态的基础设施）"><a href="#6-6-Cookie-字段（登录态的基础设施）" class="headerlink" title="6.6 Cookie 字段（登录态的基础设施）"></a>6.6 Cookie 字段（登录态的基础设施）</h3><ol>
+<li><p>服务器通过响应头 <strong>Set-Cookie</strong> 下发，浏览器收到后存储并在<strong>同域后续请求</strong>的 <code>Cookie</code> 请求头自动带上：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Set-Cookie</span><span class="hljs-punctuation">: </span>sid=abc123; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax<br></code></pre></td></tr></table></figure></li>
+<li><p><strong>Set-Cookie 全属性表</strong>（每个都有明确的用途）：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Expires=&lt;date&gt;</code></td>
+<td>绝对过期时间</td>
+<td>不设则”会话 Cookie”，关浏览器就没</td>
+</tr>
+<tr>
+<td><code>Max-Age=&lt;秒&gt;</code></td>
+<td>相对有效期</td>
+<td>优先级高于 Expires</td>
+</tr>
+<tr>
+<td><code>Domain=</code></td>
+<td>生效域名</td>
+<td>不设&#x3D;仅当前域；设父域时子域共享</td>
+</tr>
+<tr>
+<td><code>Path=</code></td>
+<td>生效路径</td>
+<td><code>/</code> 表示全站</td>
+</tr>
+<tr>
+<td><code>Secure</code></td>
+<td>仅 HTTPS 发送</td>
+<td>明文 HTTP 不带</td>
+</tr>
+<tr>
+<td><code>HttpOnly</code></td>
+<td>JS 读不到</td>
+<td>防止 XSS 偷 cookie 的关键开关</td>
+</tr>
+<tr>
+<td><code>SameSite</code></td>
+<td>跨站请求是否携带</td>
+<td>Strict&#x2F;Lax&#x2F;None（见下）</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>SameSite 与 CSRF</strong>：</p>
+<ol>
+<li><code>Strict</code>：任何跨站请求都不带，最安全但体验差（外链跳转回来也丢登录态）；</li>
+<li><code>Lax</code>：顶级导航的 GET 带 Cookie、其他跨站请求不带——<strong>现代浏览器默认值</strong>；</li>
+<li><code>None</code>：跨站都带（第三方嵌入场景），但必须同时设置 <code>Secure</code>；</li>
+<li>这就是为什么”引诱用户在别的网站点一个发到你接口的请求”（CSRF）在新默认下大多失效——跨站 POST 不带 Cookie 了。</li>
+</ol>
+</li>
+<li><p>Cookie vs localStorage 存 token：Cookie 会被自动携带+受 SameSite 保护，localStorage 要手动塞 header 且 XSS 下无防护——没有绝对答案，取决于威胁模型，但<strong>HttpOnly Cookie 防 XSS 偷取的能力是 localStorage 永远没有的</strong>。</p>
+</li>
+</ol>
+<h3 id="6-7-CORS-跨域字段（前端天天见）"><a href="#6-7-CORS-跨域字段（前端天天见）" class="headerlink" title="6.7 CORS 跨域字段（前端天天见）"></a>6.7 CORS 跨域字段（前端天天见）</h3><ol>
+<li><p>先分清三个概念：<strong>同源</strong> &#x3D; 协议+域名+端口全相同；浏览器<strong>限制的是响应的读取</strong>而不是请求本身（请求往往已经发出去了）；CORS 是<strong>服务器声明放行</strong>的机制，跟前端代码无关。</p>
+</li>
+<li><p>简单请求（不触发预检）的条件：方法是 GET&#x2F;HEAD&#x2F;POST，且 Content-Type 只能是表单三兄弟（<code>x-www-form-urlencoded</code>&#x2F;<code>multipart/form-data</code>&#x2F;<code>text/plain</code>），且不携带自定义头。</p>
+</li>
+<li><p><strong>预检请求（OPTIONS）</strong>：不满足上面条件（比如发了 JSON、带了 <code>Authorization</code>、用了 PUT）时，浏览器先发一个 OPTIONS 探路：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">OPTIONS</span> <span class="hljs-string">/api/user</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Origin</span><span class="hljs-punctuation">: </span>https://front.example.com<br><span class="hljs-attribute">Access-Control-Request-Method</span><span class="hljs-punctuation">: </span>PUT<br><span class="hljs-attribute">Access-Control-Request-Headers</span><span class="hljs-punctuation">: </span>Authorization, Content-Type<br></code></pre></td></tr></table></figure></li>
+<li><p>服务器放行响应：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Access-Control-Allow-Origin</span><span class="hljs-punctuation">: </span>https://front.example.com<br><span class="hljs-attribute">Access-Control-Allow-Methods</span><span class="hljs-punctuation">: </span>GET, POST, PUT, DELETE<br><span class="hljs-attribute">Access-Control-Allow-Headers</span><span class="hljs-punctuation">: </span>Authorization, Content-Type<br><span class="hljs-attribute">Access-Control-Max-Age</span><span class="hljs-punctuation">: </span>86400          ← 预检结果缓存 24h，省掉反复 OPTIONS<br></code></pre></td></tr></table></figure></li>
+<li><p>CORS 字段总表：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>方向</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Origin</code></td>
+<td>请求</td>
+<td>我从哪来</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Origin</code></td>
+<td>响应</td>
+<td>允许哪个源（<code>*</code> 或具体源，带凭证时禁止 <code>*</code>）</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Methods</code></td>
+<td>响应</td>
+<td>允许的方法</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Headers</code></td>
+<td>响应</td>
+<td>允许的请求头</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Credentials: true</code></td>
+<td>响应</td>
+<td>允许带 Cookie（此时 Origin 不能是 <code>*</code>）</td>
+</tr>
+<tr>
+<td><code>Access-Control-Expose-Headers</code></td>
+<td>响应</td>
+<td>允许前端 JS 读哪些自定义响应头</td>
+</tr>
+<tr>
+<td><code>Access-Control-Max-Age</code></td>
+<td>响应</td>
+<td>预检结果缓存时间</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>跨域报错速查</strong>：<code>No &#39;Access-Control-Allow-Origin&#39;</code> 是没放行源；<code>Credentials flag</code> 报错是带 Cookie 但 Allow-Origin 写了 <code>*</code>；OPTIONS 返回 4xx 是后端没处理 OPTIONS（很多框架需要手动放行）。</p>
+</li>
+<li><p>开发环境用 devServer 代理绕过同源（请求同源的开发服务器、由它转发给后端），生产环境用 Nginx 反向代理或后端直接配 CORS——**代理的本质是”让浏览器以为没有跨域”**。</p>
+</li>
+</ol>
+<h3 id="6-8-重定向与引用类"><a href="#6-8-重定向与引用类" class="headerlink" title="6.8 重定向与引用类"></a>6.8 重定向与引用类</h3><ol>
+<li><strong>Location</strong>：配合 3xx，<code>Location: https://new.example.com/home</code> 告诉浏览器去哪。</li>
+<li><strong>Referer</strong>（请求头，历史拼写错误将错就错）：从哪个页面链接过来的。统计来源、防盗链（图床判断 Referer 是否自家域名）都用它。</li>
+<li><strong>Referrer-Policy</strong>（响应头）：控制 Referer 的透露粒度（<code>no-referrer</code>&#x2F;<code>same-origin</code>&#x2F;<code>strict-origin-when-cross-origin</code>——浏览器默认值只发域名不发路径，保护 URL 里的敏感参数）。</li>
+</ol>
+<h3 id="6-9-范围请求字段（断点续传-视频拖动）"><a href="#6-9-范围请求字段（断点续传-视频拖动）" class="headerlink" title="6.9 范围请求字段（断点续传&#x2F;视频拖动）"></a>6.9 范围请求字段（断点续传&#x2F;视频拖动）</h3><ol>
+<li><p>场景：视频网站拖进度条、下载工具断点续传、大文件分片上传。</p>
+</li>
+<li><p>流程：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs http">请求：Range: bytes=500-999          ← 我要第 500~999 字节<br>响应：HTTP/1.1 206 Partial Content<br>      Content-Range: bytes 500-999/5000   ← 总共 5000 字节<br>      Accept-Ranges: bytes                 ← 服务器声明支持范围请求<br></code></pre></td></tr></table></figure></li>
+<li><p><code>If-Range</code>：配合 ETag&#x2F;日期，”资源没变才给我那一段”（变了就整个重给，防止拼接出损坏的文件）。</p>
+</li>
+<li><p>大文件分片上传的本质：前端把文件 slice 成块逐块 PUT，每块就是一个（可并行的）普通 HTTP 请求。</p>
+</li>
+</ol>
+<h3 id="6-10-安全响应头（后端-运维配置，前端要知道）"><a href="#6-10-安全响应头（后端-运维配置，前端要知道）" class="headerlink" title="6.10 安全响应头（后端&#x2F;运维配置，前端要知道）"></a>6.10 安全响应头（后端&#x2F;运维配置，前端要知道）</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code></td>
+<td>HSTS：强制此域名一年内只用 HTTPS（防首次访问被劫持降级）</td>
+</tr>
+<tr>
+<td><code>Content-Security-Policy: default-src &#39;self&#39;</code></td>
+<td>CSP：限制页面能加载哪些来源的资源，XSS 的釜底抽薪手段</td>
+</tr>
+<tr>
+<td><code>X-Content-Type-Options: nosniff</code></td>
+<td>禁止浏览器猜测 MIME（防把上传的”图片”当脚本执行）</td>
+</tr>
+<tr>
+<td><code>X-Frame-Options: DENY</code></td>
+<td>禁止被 iframe 嵌套（防点击劫持）</td>
+</tr>
+</tbody></table>
+<h3 id="6-11-代理与杂项"><a href="#6-11-代理与杂项" class="headerlink" title="6.11 代理与杂项"></a>6.11 代理与杂项</h3><ol>
+<li><strong>Via</strong>：响应经过的代理链路；<strong>X-Forwarded-For</strong>：客户端真实 IP 逐层追加（后端取 IP 要用它而不是 socket 地址，因为拿到的都是代理 IP）。</li>
+<li><strong>Retry-After</strong>：配合 503&#x2F;429，告诉客户端多久后再试。</li>
+<li><strong>Allow</strong>：配合 405，列出该资源支持的方法。</li>
+<li><strong>User-Agent &#x2F; Server</strong>：客户端&#x2F;服务器自报家门（UA 嗅探不可靠，做兼容判断别依赖它）。</li>
+<li><strong>Date</strong>：报文产生时间。</li>
+</ol>
+<h2 id="7-缓存机制：把字段串成流程"><a href="#7-缓存机制：把字段串成流程" class="headerlink" title="7. 缓存机制：把字段串成流程"></a>7. 缓存机制：把字段串成流程</h2><p>单个字段没有意义，缓存是多个字段协作的流程。分两层：<strong>强缓存</strong>（浏览器自己说了算）和<strong>协商缓存</strong>（问服务器）。</p>
+<h3 id="7-1-完整决策流程"><a href="#7-1-完整决策流程" class="headerlink" title="7.1 完整决策流程"></a>7.1 完整决策流程</h3><figure class="highlight pgsql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs pgsql">发起请求 → 浏览器本地缓存里有吗？<br>├── 没有 ──────────────────────→ 直接请求服务器 → <span class="hljs-number">200</span>（存入缓存）<br>├── 有，强缓存未过期 ──────────→ 直接用本地副本（<span class="hljs-number">200</span>，Size 列显示 <span class="hljs-keyword">from</span> <span class="hljs-keyword">cache</span>，<span class="hljs-number">0</span> 耗时）<br>└── 有，但强缓存过期/标记 <span class="hljs-keyword">no</span>-<span class="hljs-keyword">cache</span> → 发&quot;协商请求&quot;（带验证字段）<br>        ├── 服务器：资源没变 → <span class="hljs-number">304</span>（无正文）→ 继续用本地副本，刷新过期时间<br>        └── 服务器：资源变了 → <span class="hljs-number">200</span> + 新资源 → 覆盖缓存<br></code></pre></td></tr></table></figure>
+
+<ol>
+<li><strong>强缓存</strong>字段：<code>Cache-Control: max-age=N</code>（或旧式 <code>Expires</code>）。命中时<strong>连请求都不发</strong>，Network 面板里 200 + <code>(from memory cache)</code>&#x2F;<code>(from disk cache)</code>；</li>
+<li><strong>协商缓存</strong>字段两对（响应头下发、下次请求头带回）：<ol>
+<li><code>ETag</code> → 请求时变 <code>If-None-Match: &lt;etag&gt;</code>（指纹比对，精确，优先级高）；</li>
+<li><code>Last-Modified</code> → 请求时变 <code>If-Modified-Since: &lt;时间&gt;</code>（秒级精度，1 秒内改两次就失效，且 <code>touch</code> 不改内容也会误判）；</li>
+<li>服务器优先比对 ETag，都命中变化才返回 200，否则 304。</li>
+</ol>
+</li>
+<li><strong>from memory cache vs from disk cache</strong>：内存缓存（标签页存活期间，速度极快，关页面就没了，图片&#x2F;CSS 常见）vs 磁盘缓存（持久，容量大，速度慢一档，大资源常见）。浏览器自己决定，不可配置。</li>
+<li><strong>重新验证</strong>的场景：普通刷新（F5）会带 <code>Cache-Control: max-age=0</code> 强制走协商；强制刷新（Cmd+Shift+R）带 <code>no-cache</code> 且忽略缓存。</li>
+</ol>
+<h3 id="7-2-最佳实践（每个上线的静态资源方案）"><a href="#7-2-最佳实践（每个上线的静态资源方案）" class="headerlink" title="7.2 最佳实践（每个上线的静态资源方案）"></a>7.2 最佳实践（每个上线的静态资源方案）</h3><ol>
+<li><p><strong>带 hash 的文件名 + 超长强缓存</strong>：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Cache-Control</span><span class="hljs-punctuation">: </span>public, max-age=31536000, immutable<br></code></pre></td></tr></table></figure>
+<p> 内容一变文件名就变（<code>app.a3f9c2.js</code> → <code>app.b7e1d0.js</code>），旧缓存自动失效、新文件全量拉取。Webpack&#x2F;Vite 的 contenthash 就是为此而生。</p>
+</li>
+<li><p><strong>HTML 入口文件禁止强缓存</strong>：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Cache-Control</span><span class="hljs-punctuation">: </span>no-cache<br></code></pre></td></tr></table></figure>
+<p> HTML 是引用其他资源的”地图”，必须每次验证，否则发了新版用户还在用旧地图引用旧 hash 文件。</p>
+</li>
+<li><p>用户个性化接口：<code>private, no-store</code>（登录态相关）或 <code>private, max-age=0</code>。</p>
+</li>
+<li><p>CDN 上 <code>s-maxage</code> 单独设长一点，回源验证频率低一些。</p>
+</li>
+<li><p><strong>常见坑</strong>：</p>
+<ol>
+<li>接口 GET 带 cookie 还配了 <code>Cache-Control</code>，中间代理可能缓存住个性化数据——接口缓存要 <code>private</code>；</li>
+<li>文件名不变但内容变了 → 用户拿着过期的强缓存，只能强制刷新（所以部署必须用 hash 文件名）；</li>
+<li>304 返回了但请求很慢 → 是协商那一来一回的网络耗时，该用强缓存了。</li>
+</ol>
+</li>
+</ol>
+<h2 id="8-从-Cookie-到-JWT：无状态的补全"><a href="#8-从-Cookie-到-JWT：无状态的补全" class="headerlink" title="8. 从 Cookie 到 JWT：无状态的补全"></a>8. 从 Cookie 到 JWT：无状态的补全</h2><p>第 1 章说过 HTTP 无状态，登录态是这章要解决的”记忆问题”，三代方案层层递进：</p>
+<ol>
+<li><p><strong>Cookie（1994）</strong>：服务器发的”身份条”，浏览器存着自动带。纯 Cookie 方案把用户信息明文放 cookie 里——不安全，于是有了：</p>
+</li>
+<li><p><strong>Session</strong>：服务器把用户信息存在自己内存&#x2F;Redis 里，cookie 里只放一个 <code>sessionId</code>（一把钥匙）。验证时服务器查自己的账本。</p>
+<ol>
+<li>优点：敏感数据不出服务器；登出即删；</li>
+<li>缺点：<strong>服务器有状态</strong>——分布式集群要 session 共享（Redis 集中存）或粘性路由；原生 App&#x2F;小程序没有 cookie 体系，很难用。</li>
+</ol>
+</li>
+<li><p><strong>Token &#x2F; JWT</strong>：把”凭证”本身发给客户端，服务器<strong>不存任何会话数据</strong>（无状态、天然水平扩展、三端通用）。</p>
+<ol>
+<li>JWT（JSON Web Token）结构：三段用 <code>.</code> 连接，前两段是 Base64URL 编码（<strong>不是加密，别放敏感信息</strong>）：</li>
+</ol>
+ <figure class="highlight stylus"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs stylus"><span class="hljs-selector-tag">header</span><span class="hljs-selector-class">.payload</span><span class="hljs-selector-class">.signature</span><br>eyJhbGciOiJIUzI1NiJ9 . eyJ1c2VyX2lkIjoxfQ . SflKxwRJSMeKKF2QT4...<br>└ 算法/类型          └ 用户数据+过期时间    └ 前两段的签名（服务端密钥生成）<br></code></pre></td></tr></table></figure>
+<ol start="2">
+<li>验证原理：服务器用<strong>只有自己知道的密钥</strong>重新算一遍签名，和第三段比对——改了 payload 签名就对不上，防篡改；</li>
+<li>致命短板：<strong>签发后无法主动作废</strong>（过期前一直有效）。所以实践中要短有效期 + refresh token 轮换，登出走服务端黑名单或直接等过期。</li>
+</ol>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>状态存哪</th>
+<th>跨端</th>
+<th>注销</th>
+<th>分布式友好</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookie</td>
+<td>客户端</td>
+<td>差</td>
+<td>即删</td>
+<td>好</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>服务器</td>
+<td>差</td>
+<td>即删</td>
+<td>需共享存储</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>都不存（签名自证）</td>
+<td>好</td>
+<td>难（黑名单&#x2F;等过期）</td>
+<td>极好</td>
+</tr>
+</tbody></table>
+<h2 id="9-HTTPS：给-HTTP-加上保险"><a href="#9-HTTPS：给-HTTP-加上保险" class="headerlink" title="9. HTTPS：给 HTTP 加上保险"></a>9. HTTPS：给 HTTP 加上保险</h2><p>HTTP 明文传输有三大风险：<strong>窃听</strong>（中间人看光光）、<strong>篡改</strong>（内容被改）、<strong>冒充</strong>（假服务器骗你）。HTTPS &#x3D; HTTP + TLS，三招对应三个风险。</p>
+<h3 id="9-1-核心思路：混合加密"><a href="#9-1-核心思路：混合加密" class="headerlink" title="9.1 核心思路：混合加密"></a>9.1 核心思路：混合加密</h3><ol>
+<li><p>非对称加密（RSA&#x2F;ECDHE）安全但慢——<strong>只用来传递一把钥匙</strong>；</p>
+</li>
+<li><p>对称加密（AES）快但钥匙怎么安全给对方是个死结——<strong>用非对称把对称钥匙送过去</strong>；</p>
+</li>
+<li><p>之后所有正文都用对称加密。两全其美：</p>
+ <figure class="highlight 1c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs 1c">握手阶段：非对称加密 → 安全地交换<span class="hljs-string">&quot;会话密钥&quot;</span><br>通信阶段：对称加密  → 用会话密钥加解密全部内容（快）<br></code></pre></td></tr></table></figure></li>
+</ol>
+<h3 id="9-2-证书与-CA：防冒充"><a href="#9-2-证书与-CA：防冒充" class="headerlink" title="9.2 证书与 CA：防冒充"></a>9.2 证书与 CA：防冒充</h3><ol>
+<li>服务器把<strong>公钥</strong>交给 CA（证书颁发机构）签名，形成<strong>证书</strong>（含：域名、公钥、有效期、签发者、签名）；</li>
+<li>浏览器&#x2F;操作系统<strong>内置了根 CA 证书</strong>，收到服务器证书后沿”根 CA → 中间 CA → 服务器证书”的<strong>证书链</strong>逐级验签；</li>
+<li>签名原理：CA 用它的私钥对证书摘要加密，浏览器用内置的 CA 公钥解密比对——<strong>假服务器没有 CA 私钥，伪造不出能通过验证的证书</strong>；</li>
+<li>你看到的浏览器地址栏小锁 &#x3D; 证书链验证通过。自签证书会报警告，因为签发者不在信任链里。</li>
+</ol>
+<h3 id="9-3-TLS-1-2-握手流程（简化）"><a href="#9-3-TLS-1-2-握手流程（简化）" class="headerlink" title="9.3 TLS 1.2 握手流程（简化）"></a>9.3 TLS 1.2 握手流程（简化）</h3><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs mathematica">客户端                                          服务器<br>  │ ─ <span class="hljs-variable">ClientHello</span>（随机数<span class="hljs-built_in">C</span> <span class="hljs-operator">+</span> 支持的加密套件）──→ │<br>  │ ← <span class="hljs-variable">ServerHello</span>（随机数<span class="hljs-variable">S</span>）<span class="hljs-operator">+</span> 证书 <span class="hljs-operator">+</span> 公钥 ────── │<br>  │ 验证证书链 → 生成预主密钥，用服务器公钥加密 ──→ │<br>  │            双方用 <span class="hljs-built_in">C</span><span class="hljs-operator">+</span><span class="hljs-variable">S</span><span class="hljs-operator">+</span>预主密钥 算出会话密钥   │<br>  │ ═══════════ 后续全部对称加密通信 ═══════════ │<br></code></pre></td></tr></table></figure>
+
+<p>TLS 1.3 把握手从 2-RTT 压到 1-RTT，还支持 0-RTT 会话恢复（安全性略有让步，适合幂等请求）。</p>
+<h3 id="9-4-HTTP-vs-HTTPS"><a href="#9-4-HTTP-vs-HTTPS" class="headerlink" title="9.4 HTTP vs HTTPS"></a>9.4 HTTP vs HTTPS</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>HTTP</th>
+<th>HTTPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>传输</td>
+<td>明文</td>
+<td>TLS 加密</td>
+</tr>
+<tr>
+<td>端口</td>
+<td>80</td>
+<td>443</td>
+</tr>
+<tr>
+<td>证书</td>
+<td>不需要</td>
+<td>需要 CA 颁发</td>
+</tr>
+<tr>
+<td>防窃听&#x2F;篡改&#x2F;冒充</td>
+<td>无</td>
+<td>有</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>无握手开销</td>
+<td>握手 +~1 RTT、加解密 CPU 开销（现代硬件基本无感）</td>
+</tr>
+<tr>
+<td>SEO&#x2F;新 API</td>
+<td>受限</td>
+<td>浏览器新特性（PWA、地理位置等）只给 HTTPS</td>
+</tr>
+</tbody></table>
+<h2 id="10-版本演进：1-0-→-1-1-→-2-→-3"><a href="#10-版本演进：1-0-→-1-1-→-2-→-3" class="headerlink" title="10. 版本演进：1.0 → 1.1 → 2 → 3"></a>10. 版本演进：1.0 → 1.1 → 2 → 3</h2><h3 id="10-1-HTTP-1-0-→-1-1（1997，服役至今最久）"><a href="#10-1-HTTP-1-0-→-1-1（1997，服役至今最久）" class="headerlink" title="10.1 HTTP&#x2F;1.0 → 1.1（1997，服役至今最久）"></a>10.1 HTTP&#x2F;1.0 → 1.1（1997，服役至今最久）</h3><ol>
+<li>1.0：每请求一个 TCP 连接，用完就关——建连开销巨大；</li>
+<li>1.1 三大改进：<ol>
+<li><strong>持久连接</strong>（keep-alive 默认开启）：一条连接跑多个请求；</li>
+<li><strong>Host 头</strong>必填：虚拟主机成为可能；</li>
+<li><strong>分块传输</strong>（chunked）+ 缓存字段完善。</li>
+</ol>
+</li>
+<li>遗留问题：<ol>
+<li><strong>队头阻塞</strong>：同一连接上请求必须串行，第一个慢了后面全堵；</li>
+<li>绕路方案各有代价：浏览器开 6 个并发连接（域名分片 domain sharding 要多域名）、合并文件（雪碧图&#x2F;打包，牺牲缓存粒度）。</li>
+</ol>
+</li>
+</ol>
+<h3 id="10-2-HTTP-2（2015）"><a href="#10-2-HTTP-2（2015）" class="headerlink" title="10.2 HTTP&#x2F;2（2015）"></a>10.2 HTTP&#x2F;2（2015）</h3><ol>
+<li><p><strong>二进制分帧</strong>：报文拆成一帧帧二进制（帧头标明属于哪个”流”），机器解析比文本快且不易出错；</p>
+</li>
+<li><p><strong>多路复用</strong>：一条连接上多个流并行交错传输，互不阻塞——<strong>队头阻塞（HTTP 层）解决</strong>：</p>
+ <figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs css">HTTP/<span class="hljs-number">1.1</span> 单连接：请求<span class="hljs-selector-tag">A</span> ████ → 请求<span class="hljs-selector-tag">B</span> ░░等<span class="hljs-selector-tag">A</span> → 请求C ░░等<span class="hljs-selector-tag">B</span><br>HTTP/<span class="hljs-number">2</span>  单连接：  <span class="hljs-selector-tag">A</span>▎<span class="hljs-selector-tag">B</span>▎C▎<span class="hljs-selector-tag">A</span>▎<span class="hljs-selector-tag">B</span>▎C▎  （三路的帧交错同发，共享带宽）<br></code></pre></td></tr></table></figure></li>
+<li><p><strong>头部压缩（HPACK）</strong>：请求头高度重复（每请求都带 Cookie&#x2F;UA），静态表+动态表+哈夫曼编码把重复头压到几字节；</p>
+</li>
+<li><p><strong>服务器推送</strong>（Server Push）：服务器主动推”你接下来要请求的资源”——思路超前，但浏览器预测经常失误，Chrome 已于 2022 移除支持，视为弃用特性；</p>
+</li>
+<li><p>对前端的连锁影响：<strong>域名分片和雪碧图不再有意义</strong>（反而有害），小文件并行请求反而更优；但 <strong>TCP 层队头阻塞仍在</strong>（丢一个 TCP 包，所有流都得等重传）。</p>
+</li>
+</ol>
+<h3 id="10-3-HTTP-3（2022）"><a href="#10-3-HTTP-3（2022）" class="headerlink" title="10.3 HTTP&#x2F;3（2022）"></a>10.3 HTTP&#x2F;3（2022）</h3><ol>
+<li>底层从 TCP 换成 <strong>QUIC（基于 UDP）</strong>：把传输层的可靠传输、流控、加密自己实现一遍；</li>
+<li>核心收益：<ol>
+<li><strong>流之间真隔离</strong>：某个流丢包只重传该流，彻底解决 TCP 队头阻塞；</li>
+<li><strong>1-RTT&#x2F;0-RTT 建连</strong>：握手和加密协商合并，弱网&#x2F;移动网络体验显著提升；</li>
+<li><strong>连接迁移</strong>：用 Connection ID 标识连接，Wi-Fi 切 4G 不用重新握手。</li>
+</ol>
+</li>
+<li>代价：UDP 在部分企业网络&#x2F;防火墙被限，部署普及慢（大站已全面支持，Chrome 的 DevTools Network 协议列可直接看到 h3）。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>年代</th>
+<th>传输层</th>
+<th>核心特性</th>
+<th>主要问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.0</td>
+<td>1996</td>
+<td>TCP</td>
+<td>基础请求响应</td>
+<td>每请求一条连接</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>1997</td>
+<td>TCP</td>
+<td>keep-alive、Host、chunked</td>
+<td>队头阻塞</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2015</td>
+<td>TCP</td>
+<td>二进制帧、多路复用、HPACK</td>
+<td>TCP 层队头阻塞</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2022</td>
+<td>QUIC(UDP)</td>
+<td>流隔离、0-RTT、连接迁移</td>
+<td>UDP 兼容性</td>
+</tr>
+</tbody></table>
+<h2 id="11-实时通信：轮询-→-SSE-→-WebSocket"><a href="#11-实时通信：轮询-→-SSE-→-WebSocket" class="headerlink" title="11. 实时通信：轮询 → SSE → WebSocket"></a>11. 实时通信：轮询 → SSE → WebSocket</h2><p>“服务器主动推消息给浏览器”不是普通请求响应模型能做的事，四代方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>原理</th>
+<th>实时性</th>
+<th>服务器开销</th>
+<th>双向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短轮询</td>
+<td>定时器每 N 秒发一次 GET</td>
+<td>差（N 秒延迟）</td>
+<td>大量空请求</td>
+<td>请求响应式</td>
+</tr>
+<tr>
+<td>长轮询</td>
+<td>请求挂起，有消息才响应，完事立刻再发</td>
+<td>好</td>
+<td>每客户端占一个挂起连接</td>
+<td>半双工</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>一条 HTTP 连接，服务器 <code>text/event-stream</code> 持续推送</td>
+<td>好</td>
+<td>轻</td>
+<td>单向（服→客）</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>协议升级为全双工长连接</td>
+<td>极好</td>
+<td>轻</td>
+<td>全双工</td>
+</tr>
+</tbody></table>
+<ol>
+<li><p><strong>SSE</strong>：本质还是 HTTP 响应，<code>Content-Type: text/event-stream</code> + chunked 不结束，浏览器用 <code>EventSource</code> 接收。只单向但<strong>纯 HTTP、自动重连、跨域好配</strong>——AI 打字机流式输出现在几乎都用它；</p>
+</li>
+<li><p><strong>WebSocket 握手</strong>（HTTP 头的游戏）：</p>
+ <figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/chat</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Upgrade</span><span class="hljs-punctuation">: </span>websocket            ← 请求升级协议<br><span class="hljs-attribute">Connection</span><span class="hljs-punctuation">: </span>Upgrade<br><span class="hljs-attribute">Sec-WebSocket-Key</span><span class="hljs-punctuation">: </span>dGhlIHNh...   ← 随机值<br><br><span class="language-http"><span class="hljs-meta">HTTP/1.1</span> <span class="hljs-number">101</span> Switching Protocols</span><br><span class="language-http"><span class="hljs-attribute">Upgrade</span><span class="hljs-punctuation">: </span>websocket</span><br><span class="language-http"><span class="hljs-attribute">Sec-WebSocket-Accept</span><span class="hljs-punctuation">: </span>s3pPLM...  ← Key+魔串的 SHA-1，防普通服务器误应答</span><br></code></pre></td></tr></table></figure>
+<p> 101 之后这条 TCP 连接就不说 HTTP 了，改说 WebSocket 帧协议（数据帧、心跳 ping&#x2F;pong、掩码）。</p>
+</li>
+</ol>
+<h2 id="12-前端日常：Network-面板排查手册"><a href="#12-前端日常：Network-面板排查手册" class="headerlink" title="12. 前端日常：Network 面板排查手册"></a>12. 前端日常：Network 面板排查手册</h2><h3 id="12-1-看一条请求的顺序"><a href="#12-1-看一条请求的顺序" class="headerlink" title="12.1 看一条请求的顺序"></a>12.1 看一条请求的顺序</h3><ol>
+<li><strong>Status 列</strong>：4xx 查自己（URL&#x2F;参数&#x2F;头&#x2F;方法），5xx 查后端，3xx 看跳转&#x2F;缓存；<code>(failed)</code> + console 的 CORS 报错查跨域；</li>
+<li><strong>Size 列</strong>：<code>from memory/disk cache</code> &#x3D; 强缓存命中；<code>preflight OPTIONS</code> &#x3D; 预检请求；数字上的”两个数字”（如 <code>1.2 kB / 5.6 kB</code>）&#x3D; 传输大小&#x2F;解压后大小，比值就是压缩收益；</li>
+<li><strong>Time 列</strong>（看 Timing 面板）：<code>TTFB</code> 大 &#x3D; 后端&#x2F;网络慢（DNS&#x2F;连接靠前），<code>Content Download</code> 大 &#x3D; 体积问题（压缩&#x2F;CDN&#x2F;分片）；</li>
+<li><strong>Headers 面板</strong>：请求头核对 <code>Content-Type</code>&#x2F;<code>Authorization</code>，响应头核对 <code>Cache-Control</code>&#x2F;<code>Access-Control-*</code>。</li>
+</ol>
+<h3 id="12-2-高频故障速查"><a href="#12-2-高频故障速查" class="headerlink" title="12.2 高频故障速查"></a>12.2 高频故障速查</h3><ol>
+<li>接口 200 但拿不到数据 → 响应体加密&#x2F;字段变了&#x2F;走了 mock；</li>
+<li>401 间歇性出现 → token 过期没刷新，或双请求竞态（刷新 token 并发）；</li>
+<li>OPTIONS 返回 403&#x2F;404 → 后端没放行 OPTIONS 或没配该路由的 CORS；</li>
+<li>请求一直 pending → 后端卡死&#x2F;网关超时（看是不是等着 504）、或浏览器同域 6 连接占满（HTTP&#x2F;1.1 大排队）；</li>
+<li>改了资源没生效 → 强缓存（哈巴狗文件名没变），强刷或改部署方案；</li>
+<li>视频拖动卡 → Range 请求被代理&#x2F;后端禁了（Accept-Ranges: none）。</li>
+</ol>
+<h2 id="13-知识地图（一表收束全文）"><a href="#13-知识地图（一表收束全文）" class="headerlink" title="13. 知识地图（一表收束全文）"></a>13. 知识地图（一表收束全文）</h2><table>
+<thead>
+<tr>
+<th>主题</th>
+<th>一句话核心</th>
+<th>章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>应用层的请求-响应”对话规则”，无状态、明文</td>
+<td>1</td>
+</tr>
+<tr>
+<td>链路</td>
+<td>DNS→TCP→TLS→请求→响应→渲染</td>
+<td>2</td>
+</tr>
+<tr>
+<td>语法</td>
+<td>起始行+头部+空行+正文</td>
+<td>3</td>
+</tr>
+<tr>
+<td>方法</td>
+<td>语义&gt;语法，幂等与安全</td>
+<td>4</td>
+</tr>
+<tr>
+<td>状态码</td>
+<td>5 大类表情，4xx 查自己 5xx 查服务</td>
+<td>5</td>
+</tr>
+<tr>
+<td>头部</td>
+<td>缓存&#x2F;内容&#x2F;认证&#x2F;Cookie&#x2F;CORS&#x2F;安全，全字段见 6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>强缓存不发请求，协商缓存 304</td>
+<td>7</td>
+</tr>
+<tr>
+<td>登录态</td>
+<td>Cookie→Session→JWT 三代补状态</td>
+<td>8</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>混合加密+CA 证书链防三风险</td>
+<td>9</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>1.1 队头阻塞 → 2 多路复用 → 3 QUIC</td>
+<td>10</td>
+</tr>
+<tr>
+<td>实时</td>
+<td>轮询→SSE→WebSocket</td>
+<td>11</td>
+</tr>
+<tr>
+<td>排查</td>
+<td>Status→Size→Time→Headers 四步</td>
+<td>12</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>面试问答版本（更精简的 Q&amp;A 形式）见另一篇：《http 面试题》。</p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%89%8D%E7%AB%AF/" class="print-no-link">#前端</a>
+      
+        <a href="/tags/%E7%BD%91%E7%BB%9C/" class="print-no-link">#网络</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>http</div>
+      <div>https://easywz.github.io/2026/12/03/Front-end/about/http/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>汪邹</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月3日</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>更新于</div>
+          <div>2026年12月3日</div>
+        </div>
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="/vendor/nprogress/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="/vendor/nprogress/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="/vendor/jquery/jquery.min.js" ></script>
+<script  src="/vendor/bootstrap/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="/vendor/typed/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<!-- hexo injector body_end start --><script src="/js/scrollTop.js"></script><!-- hexo injector body_end end --></body>
+</html>
