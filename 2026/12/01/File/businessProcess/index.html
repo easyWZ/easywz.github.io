@@ -21,21 +21,21 @@
   
     <meta name="description" content="---">
 <meta property="og:type" content="article">
-<meta property="og:title" content="post">
+<meta property="og:title" content="寻源">
 <meta property="og:url" content="https://easywz.github.io/2026/12/01/File/businessProcess/index.html">
 <meta property="og:site_name" content="WZ&#39;s blog">
 <meta property="og:description" content="---">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://easywz.github.io/img/webp/process-2.webp">
 <meta property="article:published_time" content="2026-12-01T02:13:44.000Z">
-<meta property="article:modified_time" content="2026-12-01T03:09:39.617Z">
+<meta property="article:modified_time" content="2026-12-03T02:04:53.183Z">
 <meta property="article:author" content="汪邹">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://easywz.github.io/img/webp/process-2.webp">
   
   
   
-  <title>post - WZ&#39;s blog</title>
+  <title>寻源 - WZ&#39;s blog</title>
 
   <link  rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
 
@@ -56,6 +56,14 @@
 
 
 <link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
 
 
   <script id="fluid-configs">
@@ -189,7 +197,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle" data-typed-text="post"></span>
+            <span id="subtitle" data-typed-text="寻源"></span>
           
         </div>
 
@@ -212,7 +220,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          11 字
+          3.4k 字
         
       </span>
     
@@ -223,7 +231,7 @@
         
         
         
-          1 分钟
+          29 分钟
         
       </span>
     
@@ -260,12 +268,12 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">post</h1>
+            <h1 id="seo-header">寻源</h1>
             
               <p id="updated-time" class="note note-info" style="">
                 
                   
-                    本文最后更新于 2026年12月1日 上午
+                    本文最后更新于 2026年12月3日 上午
                   
                 
               </p>
@@ -273,7 +281,270 @@
             
               <div class="markdown-body">
                 
-                <h3 id="1-采购寻源整体流程梳理"><a href="#1-采购寻源整体流程梳理" class="headerlink" title="1. 采购寻源整体流程梳理"></a>1. 采购寻源整体流程梳理</h3>
+                <h3 id="1-采购寻源整体流程梳理"><a href="#1-采购寻源整体流程梳理" class="headerlink" title="1. 采购寻源整体流程梳理"></a>1. 采购寻源整体流程梳理</h3><h3 id="2-非招标竞价-竞价室业务流程（供应商视角）"><a href="#2-非招标竞价-竞价室业务流程（供应商视角）" class="headerlink" title="2. 非招标竞价-竞价室业务流程（供应商视角）"></a>2. 非招标竞价-竞价室业务流程（供应商视角）</h3><blockquote>
+<p>代码来源：<code>scm-vue-purchaseMgt-supplier/src/views/procurementSourcingProcessMgt/bidding.vue</code>（供应商端竞价室页面，L1-517）</p>
+<p>非招标竞价分两种：<strong>大宗</strong>（路由 <code>source === &#39;2&#39;</code>，代码里 <code>isDz = true</code>，socket 事件带 <code>_SP</code> 后缀）和<strong>非大宗</strong>（普通竞价，走默认分支）。两者共用这个页面，主要区别：非大宗只有**一栏”最新报价总价”**；大宗（且 <code>requireType === &#39;101&#39;</code>）才有出厂价&#x2F;到厂价两栏。本文只梳理非大宗分支。</p>
+</blockquote>
+<h4 id="2-1-流程总览"><a href="#2-1-流程总览" class="headerlink" title="2.1 流程总览"></a>2.1 流程总览</h4><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs nix">进入竞价室 → 建立 WebSocket 实时连接 → 初始化轮次数据（倒计时<span class="hljs-operator">+</span>概况<span class="hljs-operator">+</span>排名）<br>→ 竞价中：实时接收四类推送 <span class="hljs-symbol">/</span> 供应商点<span class="hljs-string">&quot;报价&quot;</span>提交 → 终局：DONE 正常结束 或 FAILED_BID 流标<br>→ 关闭连接、倒计时归零 → 离开竞价室返回列表页<br></code></pre></td></tr></table></figure>
+
+<h4 id="2-2-进入竞价室"><a href="#2-2-进入竞价室" class="headerlink" title="2.2 进入竞价室"></a>2.2 进入竞价室</h4><ol>
+<li>入口：采购寻源过程管理列表页（<code>/procurementSourcingProcessMgt</code>）</li>
+<li>路由携带参数：<ol>
+<li><code>schemeId</code>（竞价方案 id）、<code>schemeName</code>（方案名，用于页面标题）</li>
+<li><code>roundId</code>（轮次 id，WebSocket 房间的 businessId）</li>
+<li><code>source</code>（来源，<code>&#39;2&#39;</code> &#x3D; 大宗）</li>
+</ol>
+</li>
+<li>页面标题：<code>关于&#123;方案名&#125;的竞价采购方案【第 N 轮】</code>（一个方案可多轮竞价）</li>
+</ol>
+<h4 id="2-3-建立实时连接（为什么是-WebSocket）"><a href="#2-3-建立实时连接（为什么是-WebSocket）" class="headerlink" title="2.3 建立实时连接（为什么是 WebSocket）"></a>2.3 建立实时连接（为什么是 WebSocket）</h4><ol>
+<li>竞价室的本质是<strong>多人实时房间</strong>：任何供应商出价后，所有在场的人要在毫秒级看到最新价、排名变化、竞价历史。HTTP 轮询有延迟且浪费请求，所以用 socket.io 长连接 + 服务端推送</li>
+<li>连接建立：<ol>
+<li>地址：<code>/sinochem-scm/websocket/message/socket</code>（开发环境连 sit 环境域名，生产用当前域名；https 对应 wss）</li>
+<li>以 <code>roundId</code> 作为 <code>businessId</code> 加入房间 <code>ROOM_BIDDING_HALL_SUPPLIER</code>（非大宗房间名，大宗是 <code>..._SP</code>）</li>
+<li>连接成功后 <code>emit(&#39;LISTEN_BIDDING_ROOM_SUPPLIER&#39;, roundId)</code> 开始监听</li>
+<li>断线自动重连，最多 5 次</li>
+</ol>
+</li>
+</ol>
+<h4 id="2-4-页面结构（左右布局）"><a href="#2-4-页面结构（左右布局）" class="headerlink" title="2.4 页面结构（左右布局）"></a>2.4 页面结构（左右布局）</h4><ol>
+<li><strong>左侧信息区</strong>：<ol>
+<li>当前状态（<code>statusDesc</code>）</li>
+<li>距离结束倒计时（天&#x2F;时&#x2F;分&#x2F;秒）</li>
+<li>最新报价：非大宗只有一栏，<code>最新报价(元)-含税/不含税</code>（<code>quoteTaxRequire === &#39;NQ&#39;</code> 为不含税）</li>
+<li>竞价概况：方案编号、竞价方式、报价类型、延时方式、起止时间、起始价、最低幅度、报价模式、限价模式、是否允许查看供应商排名、排名按含税&#x2F;未税、可否修改税率</li>
+</ol>
+</li>
+<li><strong>右侧操作区</strong>：<ol>
+<li>按钮：报价（流标或结束时禁用）、离开竞价室</li>
+<li>竞价人信息表：牌号、报价人、在线状态、最终出价、出价次数；标题栏显示”本单位当前报价排名：第 N 位”</li>
+<li>竞价历史表：序号、牌号、最新出价、时间（分页）</li>
+</ol>
+</li>
+</ol>
+<h4 id="2-5-实时数据更新（四类推送事件，非大宗事件名）"><a href="#2-5-实时数据更新（四类推送事件，非大宗事件名）" class="headerlink" title="2.5 实时数据更新（四类推送事件，非大宗事件名）"></a>2.5 实时数据更新（四类推送事件，非大宗事件名）</h4><ol>
+<li><code>PUBLISH_HALL_SUPPLIER</code> 轮次信息（最核心）：<ol>
+<li>第一条消息做<strong>全量初始化</strong>（<code>initData</code> 标记），后续消息只<strong>增量更新</strong>：状态、排名、最新报价</li>
+<li>若推送的结束时间 &gt; 本地记录（<strong>延时竞价生效</strong>），重新计算倒计时</li>
+</ol>
+</li>
+<li><code>PUBLISH_HALL_LATEST_PRICE_SUPPLIER</code>：最新报价记录（传给报价弹窗展示）</li>
+<li><code>PUBLISH_HALL_LATEST_SUPPLIER</code>：竞价人列表刷新</li>
+<li><code>PUBLISH_HALL_HISTORY_SUPPLIER</code>：竞价历史刷新（重置回第 1 页）</li>
+</ol>
+<h4 id="2-6-倒计时机制"><a href="#2-6-倒计时机制" class="headerlink" title="2.6 倒计时机制"></a>2.6 倒计时机制</h4><ol>
+<li>前端 <code>setInterval</code> 每 500ms 计算：<code>结束时间(sourceSignEndTime) - 当前时间</code>，拆成天&#x2F;时&#x2F;分&#x2F;秒展示</li>
+<li>倒计时到 0 后本地停止；<strong>延长时间由服务端决定</strong>：有人报价触发延时规则时，服务端延长 <code>sourceSignEndTime</code> 并推送，前端收到后重新算（对应竞价概况里的”延时方式”）</li>
+<li>本质：结束时间的<strong>唯一权威在服务端</strong>，前端只做展示；断线&#x2F;重进不会算错时间</li>
+</ol>
+<h4 id="2-7-供应商报价"><a href="#2-7-供应商报价" class="headerlink" title="2.7 供应商报价"></a>2.7 供应商报价</h4><ol>
+<li>点击”报价”按钮 → 打开物料报价弹窗（<code>bidingMterialModal</code>）按物料逐项填价</li>
+<li>弹窗按配置开放能力：可否修改税率（<code>isModifyRate === &#39;1&#39;</code>）、供应量是否等于采购量、可否查看采购需求等</li>
+<li>提交成功后，新报价会实时推送给竞价室内<strong>所有参与者</strong>（含采购人端），同时本单位排名、竞价历史即时刷新</li>
+</ol>
+<h4 id="2-8-竞价终局与异常处理（状态机）"><a href="#2-8-竞价终局与异常处理（状态机）" class="headerlink" title="2.8 竞价终局与异常处理（状态机）"></a>2.8 竞价终局与异常处理（状态机）</h4><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs mipsasm"><span class="hljs-keyword">BIDING（竞价中）──┬── </span>DONE（正常结束）<br>                 └── FAILED_BID（流标：报价人数不足）<br></code></pre></td></tr></table></figure>
+
+<ol>
+<li><strong>DONE 正常结束</strong>：报价按钮禁用，1 秒后自动关闭 socket、倒计时归零</li>
+<li><strong>FAILED_BID 流标</strong>：弹提示”本轮竞价因报价人数不足已流标，请等待采购人做进一步处理”，同样关闭连接</li>
+<li><strong>竞价中断线</strong>（<code>status === &#39;BIDING&#39;</code> 且非主动离开）：弹窗”链接已断开，请重新进入竞价室”，确认后跳回列表页——竞价不能在断线状态下盲报，必须重进同步最新数据</li>
+<li><strong>主动离开</strong>（<code>beforeDestroy</code>）：直接关闭 socket、清理定时器，不弹断线提示</li>
+</ol>
+<h4 id="2-9-离开竞价室"><a href="#2-9-离开竞价室" class="headerlink" title="2.9 离开竞价室"></a>2.9 离开竞价室</h4><ol>
+<li>点”离开竞价室” → 确认弹窗 → 返回 <code>/procurementSourcingProcessMgt</code>（携带 source）</li>
+<li>离开只是退出页面，<strong>不退出竞价</strong>：轮次仍在进行，供应商可随时重新进入（重新走 2.2 流程）</li>
+</ol>
+<h4 id="2-10-竞价概况关键业务字段"><a href="#2-10-竞价概况关键业务字段" class="headerlink" title="2.10 竞价概况关键业务字段"></a>2.10 竞价概况关键业务字段</h4><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>竞价方式（direction）</td>
+<td>正向 &#x2F; 反向竞价</td>
+</tr>
+<tr>
+<td>报价类型（quoteType）</td>
+<td>报价的口径</td>
+</tr>
+<tr>
+<td>延时方式（autoDelay）</td>
+<td>是否有人报价后自动延长结束时间</td>
+</tr>
+<tr>
+<td>起始价（initPrice）</td>
+<td>竞价起始价格</td>
+</tr>
+<tr>
+<td>最低幅度（minStep）</td>
+<td>每次报价的最小变动幅度（不满足不生效）</td>
+</tr>
+<tr>
+<td>报价模式 &#x2F; 限价模式</td>
+<td>报价形式与限价规则</td>
+</tr>
+<tr>
+<td>是否允许查看供应商排名</td>
+<td>控制竞价人排名可见性</td>
+</tr>
+<tr>
+<td>竞价排名规则</td>
+<td>按含税还是未税报价排名（<code>NQ</code> &#x3D; 未税）</td>
+</tr>
+<tr>
+<td>供应商是否可修改税率</td>
+<td><code>1</code> &#x3D; 可改，影响报价弹窗能力</td>
+</tr>
+<tr>
+<td>allowSupplierViewCurrentQuote</td>
+<td><code>N</code> 时历史表金额不可点击，看不到他人报价明细</td>
+</tr>
+</tbody></table>
+<h3 id="3-非招标报价业务流程（供应商视角）"><a href="#3-非招标报价业务流程（供应商视角）" class="headerlink" title="3. 非招标报价业务流程（供应商视角）"></a>3. 非招标报价业务流程（供应商视角）</h3><blockquote>
+<p>代码来源：<code>scm-vue-purchaseMgt-supplier/src/views/procurementSourcingProcessMgt/quotedPrice.vue</code>（供应商端报价页，L1-2466）</p>
+<p>一页四用，由路由 <code>type</code> 区分模式：<strong>报价</strong>（<code>quotedPrice</code>，首次报价）、<strong>修改报价</strong>（<code>modifyQuotation</code>）、<strong>谈判回复</strong>（<code>negotiationReply</code>，竞争性谈判&#x2F;询比价）、<strong>回复</strong>（<code>consultationReply</code>，单一寻源&#x2F;竞争性磋商）。大宗（<code>source === &#39;2&#39;</code>）与非大宗共用此页；资审阶段（<code>currentStage === &#39;1&#39;</code>）复用为资审响应。本文以非大宗”报价”为主线，大宗差异单独标注。</p>
+</blockquote>
+<h4 id="3-1-流程总览"><a href="#3-1-流程总览" class="headerlink" title="3.1 流程总览"></a>3.1 流程总览</h4><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs nix">进入报价页 → 按模式加载数据（方案信息 <span class="hljs-symbol">/</span> 报价临时明细 <span class="hljs-symbol">/</span> 谈判接收内容 <span class="hljs-symbol">/</span> 历史记录）<br>→ 维护报价物资：行内改价即时保存服务端临时明细（草稿），表头批量改税率<span class="hljs-operator">/</span>币种<br>→ 填联系人 <span class="hljs-operator">+</span> 报价书（可含电子签章）与目录 → 提交 <span class="hljs-symbol">/</span> 发送（发送前与前次报价比对）<br>→ 报价超时拦截、放弃兜底 → 返回过程管理列表页<br></code></pre></td></tr></table></figure>
+
+<h4 id="3-2-进入报价页（一页四用）"><a href="#3-2-进入报价页（一页四用）" class="headerlink" title="3.2 进入报价页（一页四用）"></a>3.2 进入报价页（一页四用）</h4><ol>
+<li>入口：采购寻源过程管理列表页（<code>/procurementSourcingProcessMgt</code>）</li>
+<li>路由关键参数：<ol>
+<li><code>schemeId</code>（方案 id）、<code>type</code>（模式）、<code>purchaseMethod</code>（采购方式：102 单一寻源、103 询比价、104 竞争性谈判、105 竞争性磋商）</li>
+<li><code>source</code>（<code>&#39;2&#39;</code> &#x3D; 大宗）、<code>requireType</code>（<code>&#39;101&#39;</code> &#x3D; 大宗物资）、<code>currentStage</code>（<code>&#39;1&#39;</code> &#x3D; 资审阶段）</li>
+</ol>
+</li>
+<li>按模式加载数据：<ol>
+<li>报价：报价临时明细分页列表 + 联系人&#x2F;报价书目录，并初始化保存一条空临时明细</li>
+<li>修改报价：报价主信息（回填联系人、报价书附件、目录）+ 报价临时明细</li>
+<li>谈判回复&#x2F;回复：报价主信息 + 谈判接收内容（按采购方式取 <code>competeNegotiateVO</code>&#x2F;<code>singleConsultVO</code>&#x2F;<code>competeConsultVO</code>）+ 首轮报价 + 历史&#x2F;谈判记录</li>
+</ol>
+</li>
+<li><code>purchaseMethod</code> 同时决定谈判相关接口路由：102&#x2F;105 走 consult 系，103&#x2F;104 走 negotiate 系</li>
+</ol>
+<h4 id="3-3-动态表头（一份配置-多处定制）"><a href="#3-3-动态表头（一份配置-多处定制）" class="headerlink" title="3.3 动态表头（一份配置 + 多处定制）"></a>3.3 动态表头（一份配置 + 多处定制）</h4><ol>
+<li>非大宗表头来自远端 JSON 配置（<code>getPageJson</code>），再按场景二次加工：<ol>
+<li>谈判回复且<strong>无需重新报价</strong>（<code>isAgain</code> 为否）→ 价格列变只读文本、去掉上传附件列</li>
+<li>按出厂价报价（<code>isFactoryPrice === 1</code>）→ 插入出厂价&#x2F;运费列</li>
+<li>ERP 为 DOP → 插入制造编号&#x2F;图号列；风神配置 → 插入库存地点&#x2F;申请人列</li>
+<li>资审阶段 → 排除价格类列，”报价附件&#x2F;报价书”改叫”资审响应文件”</li>
+</ol>
+</li>
+<li>大宗物资表头在代码里硬编码（<code>getPagePriceJson</code>）：需求量、中选价预测、可供货数量、出厂&#x2F;到厂单价、提货地点、未税单价（自动算）等</li>
+<li>两种报价口径：<code>quoteForm === 1</code> 按<strong>费率(%)</strong> 报价，否则按<strong>含税单价</strong>报价</li>
+</ol>
+<h4 id="3-4-报价物资填写与即时保存"><a href="#3-4-报价物资填写与即时保存" class="headerlink" title="3.4 报价物资填写与即时保存"></a>3.4 报价物资填写与即时保存</h4><ol>
+<li>行内改价（含税单价、税率、出厂价、运费、保险、其他金额）：<ol>
+<li>前端联动计算：未税单价 &#x3D; 含税单价 ÷ (1 + 税率)，再推税额、含税&#x2F;未税总额</li>
+<li>每次改动即时调 <code>modifyQuoteDetailTempById</code> 保存到<strong>服务端临时明细</strong>（草稿）；翻页&#x2F;提交前再批量保存（<code>modifyQuoteDetailTempBatch</code>）</li>
+</ol>
+</li>
+<li>表头<strong>批量改税率&#x2F;币种</strong>走服务端接口（<code>modifyQuoteTaxRate</code> &#x2F; <code>modifyQuoteDetailCurrency</code>），改完刷新整表</li>
+<li>大宗物资差异：出厂&#x2F;到厂价按交货方式互斥（101 自提出厂价必填、102 配送到厂价必填、103 均可填）；未税单价自动计算；对接运费渠道时提货地点变<strong>下拉</strong>（<code>getFreightChargeListByChannel</code>），选地址自动带出运费</li>
+<li>辅助能力：下载报价模板（模板编码按大宗&#x2F;出厂价配置区分）、Excel 导入报价（<code>quoteImport</code>&#x2F;<code>spQuoteImport</code>）、采购需求汇总（<code>sourcingType === &#39;U&#39;</code>）、引用上次报价（<code>refLastQuote</code>，仅重新报价时可用）</li>
+<li>合计：点”合计计算”由<strong>服务端</strong>返回不含税金额、税额总额、含税总金额（金额口径以服务端为准）</li>
+</ol>
+<h4 id="3-5-报价书与目录"><a href="#3-5-报价书与目录" class="headerlink" title="3.5 报价书与目录"></a>3.5 报价书与目录</h4><ol>
+<li>报价书上传（<code>signatureAttachUpload</code>）：<code>isNeedElecSign === 1</code> 时需<strong>电子签章</strong>后才可提交；大宗（一阶段不报价&#x2F;二次比价）时附件免必填</li>
+<li>报价书目录：目录 + 页码区间（起始页大于结束页自动纠正），供评审专家定位</li>
+<li>资审阶段复用为”资审响应文件”</li>
+</ol>
+<h4 id="3-6-提交（报价-修改报价）"><a href="#3-6-提交（报价-修改报价）" class="headerlink" title="3.6 提交（报价 &#x2F; 修改报价）"></a>3.6 提交（报价 &#x2F; 修改报价）</h4><ol>
+<li>校验链：目录页码 → 大宗行币种&#x2F;税率必填 → 报价超时（命中直接拦截）→ 文件上传中拦截 → 电子签章校验 → 表单校验（联系人、手机号、报价书）</li>
+<li>非大宗（<code>source === &#39;1&#39;</code>）先调 <code>checkZeroQuote</code>：存在报价为 0 的明细时弹窗二次确认</li>
+<li>提交接口：首次 <code>addQuote</code>、修改 <code>modifyQuote</code>（大宗走 commodity 对应接口）；成功后提示并返回列表页（带 <code>isNeedFresh=1</code> 通知列表刷新）</li>
+</ol>
+<h4 id="3-7-发送（谈判回复-回复）"><a href="#3-7-发送（谈判回复-回复）" class="headerlink" title="3.7 发送（谈判回复 &#x2F; 回复）"></a>3.7 发送（谈判回复 &#x2F; 回复）</h4><ol>
+<li>复用同一套校验链后，额外做<strong>与前次报价比对</strong>（<code>getLastQuoteRecord</code>）：<ol>
+<li>币种与前次不同 → 提示”本次报价币种与前次不同，请确保报价币种和报价金额准确，再提交”</li>
+<li>报价总价高于前次 → 提示”当前报价总价高于前次报价，请确认是否提交”</li>
+</ol>
+</li>
+<li>发送接口按采购方式路由：102 <code>addSingleConsultReply</code>、103&#x2F;104 <code>addCompeteNegotiateReply</code>、105 <code>addCompeteConsultReply</code>；大宗谈判回复先批量保存取出厂&#x2F;到厂总金额再走 commodity 接口</li>
+<li>回复状态（<code>state</code>）：<code>00</code> 未回复、<code>01</code> 已报价（资审阶段叫”已响应”）、<code>02</code> 已放弃、<code>03</code> 已结束</li>
+</ol>
+<h4 id="3-8-谈判多轮机制"><a href="#3-8-谈判多轮机制" class="headerlink" title="3.8 谈判多轮机制"></a>3.8 谈判多轮机制</h4><ol>
+<li>谈判回复卡片（大宗叫”多轮报价回复”）：接收时间、回复截止时间、接收内容&#x2F;附件、是否重新报价、是否最终报价</li>
+<li><code>isAgain</code> 为真：物资表恢复可编辑并追加”上传附件”列，可引用上次报价；为否：纯只读回复（只填回复内容&#x2F;附件）</li>
+<li><code>isFinal</code>（是否最终报价&#x2F;最终谈判）：采购人控制谈判终止的信号</li>
+<li>首轮报价 + 历史&#x2F;谈判记录卡片按轮次展示历次往来，可下钻报价详情与附件</li>
+</ol>
+<h4 id="3-9-异常与兜底"><a href="#3-9-异常与兜底" class="headerlink" title="3.9 异常与兜底"></a>3.9 异常与兜底</h4><ol>
+<li><strong>放弃</strong>：谈判回复&#x2F;回复模式可”放弃”本轮（<code>giveUpOffer</code> 弹窗确认后状态置为已放弃并返回列表）</li>
+<li><strong>报价超时</strong>：前端展示超时标记（<code>isUnquoteTimeout</code>），提交时服务端再校验，超时直接拦截</li>
+<li>行保存失败：自动清空该行的负数输入并提示错误</li>
+<li>统一 <code>onGoback</code> 返回列表，仅保存&#x2F;发送成功时带 <code>isNeedFresh</code> 刷新标记</li>
+</ol>
+<h4 id="3-10-关键业务字段"><a href="#3-10-关键业务字段" class="headerlink" title="3.10 关键业务字段"></a>3.10 关键业务字段</h4><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>type</td>
+<td>页面模式：quotedPrice 报价 &#x2F; modifyQuotation 修改报价 &#x2F; negotiationReply 谈判回复 &#x2F; consultationReply 回复</td>
+</tr>
+<tr>
+<td>purchaseMethod</td>
+<td>采购方式：102 单一寻源、103 询比价、104 竞争性谈判、105 竞争性磋商，决定谈判接口路由</td>
+</tr>
+<tr>
+<td>source &#x2F; requireType</td>
+<td><code>&#39;2&#39;</code> &#x3D; 大宗；大宗且 <code>&#39;101&#39;</code> &#x3D; 大宗物资（独立表头）</td>
+</tr>
+<tr>
+<td>currentStage</td>
+<td><code>&#39;1&#39;</code> &#x3D; 资审阶段，页面文案与表头切换为资审响应</td>
+</tr>
+<tr>
+<td>quoteForm</td>
+<td>报价口径：1 &#x3D; 费率(%)报价，否则按含税单价报价</td>
+</tr>
+<tr>
+<td>isFactoryPrice</td>
+<td>1 &#x3D; 按出厂价报价（插入出厂价&#x2F;运费列）</td>
+</tr>
+<tr>
+<td>isModifyRate &#x2F; isModifyCurrency</td>
+<td>税率&#x2F;币种是否可改（控制表头批量修改入口显隐）</td>
+</tr>
+<tr>
+<td>isNeedElecSign</td>
+<td>1 &#x3D; 报价书需电子签章</td>
+</tr>
+<tr>
+<td>isAgain</td>
+<td>谈判中是否要求重新报价，控制物资表可编辑性</td>
+</tr>
+<tr>
+<td>isFinal</td>
+<td>是否最终报价&#x2F;最终谈判（谈判终止信号）</td>
+</tr>
+<tr>
+<td>isRequiredQuote</td>
+<td>大宗一阶段不报价&#x2F;二次比价时报价书免必填</td>
+</tr>
+<tr>
+<td>isUnquoteTimeout</td>
+<td>报价超时标记，提交时服务端校验拦截</td>
+</tr>
+<tr>
+<td>deliveryMethod</td>
+<td>大宗交货方式：101 自提（出厂价）&#x2F; 102 配送（到厂价）&#x2F; 103 均可</td>
+</tr>
+<tr>
+<td>allowViewDemand &#x2F; guidePriceVisible</td>
+<td>需求量、中选价预测对供应商的可见性控制</td>
+</tr>
+<tr>
+<td>state</td>
+<td>回复状态：00 未回复 &#x2F; 01 已报价 &#x2F; 02 已放弃 &#x2F; 03 已结束</td>
+</tr>
+</tbody></table>
+
                 
               </div>
             
@@ -290,7 +561,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>post</div>
+      <div>寻源</div>
       <div>https://easywz.github.io/2026/12/01/File/businessProcess/</div>
     </div>
     <div class="license-meta">
@@ -309,7 +580,7 @@
       
         <div class="license-meta-item license-meta-date">
           <div>更新于</div>
-          <div>2026年12月1日</div>
+          <div>2026年12月3日</div>
         </div>
       
       
