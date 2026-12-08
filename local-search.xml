@@ -4,6 +4,19 @@
   
   
   <entry>
+    <title>电脑基础知识：AI+审核梳理</title>
+    <link href="/2026/12/08/Resources/computerSum/"/>
+    <url>/2026/12/08/Resources/computerSum/</url>
+    
+    <content type="html"><![CDATA[<h1 id="电脑基础知识：AI-审核梳理"><a href="#电脑基础知识：AI-审核梳理" class="headerlink" title="电脑基础知识：AI + 审核梳理"></a>电脑基础知识：AI + 审核梳理</h1><h2 id="第一篇：电脑基础与装机指南（小白版）"><a href="#第一篇：电脑基础与装机指南（小白版）" class="headerlink" title="第一篇：电脑基础与装机指南（小白版）"></a>第一篇：电脑基础与装机指南（小白版）</h2><p><strong>定位：决策层——看懂参数、避开大坑、按预算下单</strong></p><table><thead><tr><th>你会获得</th><th>内容</th></tr></thead><tbody><tr><td>八大件认知</td><td>CPU&#x2F;显卡&#x2F;内存&#x2F;硬盘&#x2F;主板&#x2F;电源&#x2F;散热&#x2F;机箱，型号数字怎么读（含 N卡A卡、核显F后缀、DDR 代际全套黑话）</td></tr><tr><td>行情价位</td><td>2026 年 12 月实价：CPU&#x2F;显卡&#x2F;内存&#x2F;SSD&#x2F;电源&#x2F;散热&#x2F;机箱&#x2F;整机共 15 张表</td></tr><tr><td>避坑清单</td><td>兼容性自检 7 条：AMD 核显坑、F 后缀、D4&#x2F;D5 不混插、机箱三限</td></tr><tr><td>抄作业</td><td>¥2500 办公核显机 → ¥7 万天花板的五档整机方案（含”旗舰税”警示）</td></tr></tbody></table><p>适合：第一次配电脑、看不懂配置单、想给家人配机器的人。</p><p><strong>进入阅读：<a href="/2026/12/08/Resources/computer/">《电脑基础与装机指南（小白版）》</a></strong></p><h2 id="第二篇：电脑进阶：看懂数字背后的原理"><a href="#第二篇：电脑进阶：看懂数字背后的原理" class="headerlink" title="第二篇：电脑进阶：看懂数字背后的原理"></a>第二篇：电脑进阶：看懂数字背后的原理</h2><p><strong>定位：原理层——数字背后的为什么、瓶颈分析、调优实操</strong></p><table><thead><tr><th>你会获得</th><th>内容</th></tr></thead><tbody><tr><td>原理内幕</td><td>CPU 缓存层级（X3D 封神的原理）、内存时序的真延迟数学、显存带宽公式</td></tr><tr><td>瓶颈分析</td><td>游戏内一秒判断谁拖后腿、功耗瞬时尖峰、爆显存的现场症状</td></tr><tr><td>调优实操</td><td>降压（免费降温 10°C）、XMP&#x2F;EXPO（新手最常漏）、烤机验证三件套</td></tr><tr><td>深水区</td><td>主板供电相数、PCIe 通道拆分、显示器接口带宽表、正压负压风道</td></tr></tbody></table><p>适合：看完小白篇想懂原理、想折腾调优、想有底气评别人配置单的人。</p><p><strong>进入阅读：<a href="/2026/12/08/Resources/computerDeep/">《电脑进阶：看懂数字背后的原理》</a></strong></p><hr><p>两篇互相衔接：小白篇结尾有进阶指引、进阶篇开篇回链小白篇——从”会买”到”懂原理”，一条路走完。</p>]]></content>
+    
+    
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>做一个AI模拟面试官项目</title>
     <link href="/2026/10/28/AI/AiInterview/"/>
     <url>/2026/10/28/AI/AiInterview/</url>

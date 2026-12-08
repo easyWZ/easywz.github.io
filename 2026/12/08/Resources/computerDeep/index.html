@@ -1,0 +1,761 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head><link rel="preload" href="/fonts/iconfont.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://lib.baomitu.com" crossorigin><link rel="dns-prefetch" href="//lib.baomitu.com"><link rel="preload" as="image" href="/img/webp/homeBg.webp" type="image/webp" fetchpriority="high">
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/icons/bk.png">
+  <link rel="icon" href="/img/icons/bk.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="汪邹">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="接续小白篇的进阶课：CPU 缓存与三堵墙、内存时序的数学、显卡帧生成与功耗尖峰、SSD 缓外掉速、主板供电相数、显示器接口带宽——把配置单上每个数字背后的原理讲透，再附瓶颈分析与装机调优实操">
+<meta property="og:type" content="article">
+<meta property="og:title" content="电脑进阶：看懂数字背后的原理">
+<meta property="og:url" content="https://easywz.github.io/2026/12/08/Resources/computerDeep/index.html">
+<meta property="og:site_name" content="WZ&#39;s blog">
+<meta property="og:description" content="接续小白篇的进阶课：CPU 缓存与三堵墙、内存时序的数学、显卡帧生成与功耗尖峰、SSD 缓外掉速、主板供电相数、显示器接口带宽——把配置单上每个数字背后的原理讲透，再附瓶颈分析与装机调优实操">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://easywz.github.io/img/webp/homeBg.webp">
+<meta property="article:published_time" content="2026-12-08T07:49:51.000Z">
+<meta property="article:modified_time" content="2026-12-08T08:54:29.629Z">
+<meta property="article:author" content="汪邹">
+<meta property="article:tag" content="计算机基础">
+<meta property="article:tag" content="硬件">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://easywz.github.io/img/webp/homeBg.webp">
+  
+  
+  
+  <title>电脑进阶：看懂数字背后的原理 - WZ&#39;s blog</title>
+
+  <link  rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="/css/iconfont.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"easywz.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js"  defer></script>
+  
+
+
+  
+<!-- hexo injector head_end start --><script>(function(){try{var s=localStorage.getItem("Fluid_Color_Scheme");if(s==="dark"||s==="light"){document.documentElement.setAttribute("data-user-color-scheme",s)}}catch(e){}})();</script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>人生在勤，不索何获</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/webp/homeBg.webp') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="电脑进阶：看懂数字背后的原理"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 15:49" pubdate>
+          2026年12月8日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          24 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">电脑进阶：看懂数字背后的原理</h1>
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    本文最后更新于 2026年12月8日 下午
+                  
+                
+              </p>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="电脑进阶：看懂数字背后的原理"><a href="#电脑进阶：看懂数字背后的原理" class="headerlink" title="电脑进阶：看懂数字背后的原理"></a>电脑进阶：看懂数字背后的原理</h1><p>小白篇（见《电脑基础与装机指南（小白版）》）解决”买什么”，这篇解决”<strong>为什么</strong>“：参数表上的数字是怎么来的、哪个才是真瓶颈、折腾什么有收益折腾什么是白折腾。读完你评配置单时说的就不是”这卡不错”，而是”这卡 2K 下会先吃满显存”。</p>
+<h2 id="1-CPU-进阶：频率之外的四个概念"><a href="#1-CPU-进阶：频率之外的四个概念" class="headerlink" title="1. CPU 进阶：频率之外的四个概念"></a>1. CPU 进阶：频率之外的四个概念</h2><ol>
+<li><p><strong>制程（nm）与架构</strong>：同样的频率，新架构一周期干更多活——这就是跨代性能提升的来源（所以”5GHz 的老 U 打不过 5GHz 的新 U”）。制程越先进，同等性能功耗越低（Ultra 200S 比 14 代省电一半的根源）；</p>
+</li>
+<li><p><strong>P 核与 E 核</strong>：性能核（大而快，跑游戏）+ 能效核（小而省，跑后台）——Intel 12 代起的主流设计。游戏主要吃 P 核，后台挂载靠 E 核；</p>
+</li>
+<li><p><strong>缓存层级——X3D 封神的原因</strong>：CPU 取数据的速度天差地别：</p>
+ <figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs nginx"><span class="hljs-attribute">L1</span> 缓存 ~<span class="hljs-number">1</span> 纳秒     ← 就在手边<br>L2 缓存 ~<span class="hljs-number">4</span> 纳秒<br>L3 缓存 ~<span class="hljs-number">12</span> 纳秒<br>内存    ~<span class="hljs-number">60</span>-<span class="hljs-number">80</span> 纳秒  ← 跑一趟仓库<br></code></pre></td></tr></table></figure>
+<p> 游戏数据命中缓存越多次数越快——<strong>X3D 就是把 L3 加大到 96&#x2F;192MB</strong>（三层楼变十层楼），游戏帧数因此领先普通 U 一两成，这不是玄学是数据结构原理；</p>
+</li>
+<li><p><strong>三堵墙（为什么”睿频”不是恒定的）</strong>：CPU 标 5.5GHz 睿频，实际能维持多久取决于撞上哪堵墙：<strong>功耗墙</strong>（PL1&#x2F;PL2 限制瓦数）、<strong>温度墙</strong>（如 95°C 自动降频）、<strong>电流墙</strong>（供电不够）。同款 U 在供电差的主板+原装散热上，游戏帧数低 10% 很正常；</p>
+</li>
+<li><p><strong>进阶玩家不超频，玩降压</strong>：超频收益低风险高；<strong>undervolt（降压）</strong>才是当代主流——电压降 0.05V，性能不变、温度降 10°C、功耗降 20%（AMD 叫 PBO 曲线优化，Intel 用 XTU），是免费午餐。</p>
+</li>
+</ol>
+<h2 id="2-内存进阶：时序是道数学题"><a href="#2-内存进阶：时序是道数学题" class="headerlink" title="2. 内存进阶：时序是道数学题"></a>2. 内存进阶：时序是道数学题</h2><ol>
+<li><p><strong>CL 时序的真面目</strong>：CL36 不是”延迟 36”，是<strong>周期数</strong>。真延迟 &#x3D; CL ÷ 频率 × 2000：</p>
+<table>
+<thead>
+<tr>
+<th>内存</th>
+<th>计算</th>
+<th>真延迟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DDR4-3200 CL16</td>
+<td>16 ÷ 3200 × 2000</td>
+<td>10 ns</td>
+</tr>
+<tr>
+<td>DDR5-6000 CL36</td>
+<td>36 ÷ 6000 × 2000</td>
+<td>12 ns</td>
+</tr>
+</tbody></table>
+<p> 看——D5-6000 C36 的真延迟居然和 D4-3200 C16 差不多；D5 赢在<strong>带宽</strong>（吞吐量翻倍），不是单次延迟；</p>
+</li>
+<li><p><strong>双通道 &#x3D; 带宽翻倍</strong>：内存控制器同时从两根条取数——<strong>8G×2 组双通道 &gt; 16G×1 单条</strong>，帧数能差 10%+。这就是配置单写”（8G×2）”的含义：不是为了 16G，是为了双通道；</p>
+</li>
+<li><p><strong>XMP&#x2F;EXPO 必开</strong>：内存标称 6000 是它的超频潜力，默认上机只跑 4800（JEDEC 安全值）——<strong>装机后进 BIOS 开 XMP（Intel）&#x2F; EXPO（AMD）</strong>才吃到标称频率，不开等于白买，这是新手最常漏的一步；</p>
+</li>
+<li><p><strong>DDR5 的独门设计</strong>：每根 D5 条内部是<strong>两个 32bit 子通道</strong>（D4 是单 64bit），小块数据并行取更高效；</p>
+</li>
+<li><p>带宽速算：DDR5-6000 双通道 &#x3D; 6000 × 8B × 2 ≈ <strong>96GB&#x2F;s</strong>（对比 SSD 的 7GB&#x2F;s，就知道为什么内存是”草稿纸”）。</p>
+</li>
+</ol>
+<h2 id="3-显卡进阶：帧数、显存与功耗尖峰"><a href="#3-显卡进阶：帧数、显存与功耗尖峰" class="headerlink" title="3. 显卡进阶：帧数、显存与功耗尖峰"></a>3. 显卡进阶：帧数、显存与功耗尖峰</h2><ol>
+<li><strong>帧数从哪来</strong>：CPU 每帧先画”骨架”（逻辑、位置、draw call），显卡再”上色”（光栅化渲染）——<strong>帧率 &#x3D; 两者较慢的那个</strong>，这就是瓶颈分析的基础（见第 9 章）；</li>
+<li><strong>显存带宽 &#x3D; 位宽 × 显存频率</strong>：5090 是 512bit GDDR7 ≈ 1.8TB&#x2F;s（约等于 18 根双通道 D5 内存）。大位宽高带宽&#x3D;高分辨率不丢帧；</li>
+<li><strong>DLSS&#x2F;帧生成的原理与代价</strong>：<ol>
+<li>DLSS：低分辨率渲染 + AI 放大——画质小损、帧数大赚，<strong>能开就开</strong>；</li>
+<li>帧生成：AI 在两帧间插一帧——帧数近乎翻倍，但<strong>操作延迟增加</strong>（鼠标输入到画面的延迟变高）：3A 单机随便开，FPS 竞技慎开；</li>
+<li>所以”5060 帧数高于 3070”的评测图要看清是否开了帧生成——光栅公平对比时它俩是同级的；</li>
+</ol>
+</li>
+<li><strong>功耗瞬时尖峰（transient spike）</strong>：显卡标 575W，但毫秒级瞬时峰值可达 <strong>2 倍以上</strong>——电源扛不住就触发保护重启。这就是为什么 5090（575W）配 1000W 电源不是浪费（第 6 章小白篇的瓦数表已替你算好）；</li>
+<li><strong>显存不足的现场</strong>：爆显存 &#x3D; 帧数骤降+卡顿掉帧（数据溢出到慢速内存），症状明显区别于”整体帧数低”——2K 开高材质包时 8G 卡先爆显存，再强的 GPU 也救不了。</li>
+</ol>
+<h2 id="4-存储进阶：标称速度是广告位"><a href="#4-存储进阶：标称速度是广告位" class="headerlink" title="4. 存储进阶：标称速度是广告位"></a>4. 存储进阶：标称速度是广告位</h2><ol>
+<li><strong>PCIe 世代带宽</strong>（M.2 NVMe 的”车道数”）：3.0×4 ≈ 4GB&#x2F;s、4.0×4 ≈ 8GB&#x2F;s、5.0×4 ≈ 16GB&#x2F;s——日常使用 4.0 已<strong>完全用不满</strong>，5.0 盘是给生产力传大文件的，游戏加载无感差异；</li>
+<li><strong>缓外掉速（SLC Cache）</strong>：QLC 盘把部分容量模拟成高速 SLC 当缓存，连续写入几十 GB 后缓存耗尽，速度从 3000MB&#x2F;s 掉到 150MB&#x2F;s——<strong>拷大文件后半程变慢</strong>就是这个，评测只给你看前 10 秒；</li>
+<li><strong>4K 随机性能才是日常</strong>：开机、开软件、进游戏读取的是海量小文件——<strong>顺序 7000MB&#x2F;s 和 3500MB&#x2F;s 的盘，开机速度无差别</strong>；影响体验的 4K 随机 IOPS 主流盘早就拉平。结论：别为跑分买单；</li>
+<li><strong>DRAM 缓存盘 vs HMB 盘</strong>：带独立 DRAM 的盘长时间高负载更稳；无缓存盘借用系统内存（HMB），家用无感——再次印证小白篇”颗粒缓存随便买”的结论，但原理你现在懂了。</li>
+</ol>
+<h2 id="5-主板进阶：供电与通道"><a href="#5-主板进阶：供电与通道" class="headerlink" title="5. 主板进阶：供电与通道"></a>5. 主板进阶：供电与通道</h2><ol>
+<li><strong>供电相数怎么读</strong>：”12+1+1 相” &#x3D; 12 相供 CPU 核心 + 1 相核显 + 1 相内存控制器。相数多 &#x3D; 每相负载低 &#x3D; 更凉更稳，<strong>带 i7&#x2F;R7 以上建议中端板（10 相+）</strong>，入门 4-6 相板带旗舰 U 就是第 1 章的”电流墙”现场；</li>
+<li><strong>PCIe 通道是共享的</strong>：CPU 的 PCIe 通道有限（消费级 ~20 条）：显卡吃 ×16，剩余分给 M.2 和芯片组——<strong>有些主板第二个 M.2 插上会强制把显卡降到 ×8</strong>（说明书里的通道分配表，高端板才敢全 ×16+双 M.2 满速，这是贵主板的真实价值之一）；</li>
+<li><strong>BIOS&#x2F;UEFI</strong>：主板上的底层设置系统（开机按 Del 进）——装机的三个经典 BIOS 操作：开 XMP&#x2F;EXPO（第 2 章）、调风扇曲线、装系统前关安全启动；<strong>刷 BIOS</strong>（升级主板固件）是解决新 CPU 兼容老主板的常规操作（如老 B650 上 9000 系）；</li>
+<li>芯片组字母玄机：<strong>B &#x3D; 主流不可超频（CPU 倍频），Z&#x2F;X &#x3D; 可超频</strong>，H&#x2F;A &#x3D; 入门——给你 B 板 + 带 K 的 U 纯属浪费 K 的解锁能力。</li>
+</ol>
+<h2 id="6-散热进阶：风道与温度的物理学"><a href="#6-散热进阶：风道与温度的物理学" class="headerlink" title="6. 散热进阶：风道与温度的物理学"></a>6. 散热进阶：风道与温度的物理学</h2><ol>
+<li><strong>风量扇 vs 风压扇</strong>：扇叶大而疏 &#x3D; 风量（大开口位置，当排风）；扇叶密 &#x3D; 风压（穿阻碍，当进风&#x2F;冷排）——装反了效率腰斩；</li>
+<li><strong>正压 vs 负压机箱</strong>：进风 &gt; 排风 &#x3D; 正压（灰尘被滤网拦住，但温度略高）；排风 &gt; 进风 &#x3D; 负压（散热猛但缝隙吸灰）。家用推荐<strong>微正压</strong>；</li>
+<li><strong>硅脂的真相</strong>：导热系数 8-13 W&#x2F;mK 的主流硅脂之间差距 &lt;3°C，<strong>涂法比型号重要</strong>（米粒大小中心一压摊开即可）；液金（导热 70+）是 delid 玩家的玩具，导电，洒了 &#x3D; 主板报废，别碰；</li>
+<li><strong>温度判断基准</strong>：待机 30-50°C 正常；游戏 60-80°C 正常；烤机 80-95°C 可接受（撞温度墙前）；<strong>过 100°C 或频繁降频 &#x3D; 散热&#x2F;供电有问题</strong>。</li>
+</ol>
+<h2 id="7-电源进阶：瞬时尖峰与接口"><a href="#7-电源进阶：瞬时尖峰与接口" class="headerlink" title="7. 电源进阶：瞬时尖峰与接口"></a>7. 电源进阶：瞬时尖峰与接口</h2><ol>
+<li><strong>ATX 3.x 标准</strong>：为 PCIe 5.x 显卡的瞬时尖峰设计——支持 2 倍瞬时功耗耐受过载 + 12V-2x6（16pin）新接口；<strong>配 50 系显卡尽量选 ATX 3.x 电源</strong>，老电源转接头是下策；</li>
+<li><strong>单路 12V 大电流</strong>：现代电源 12V 一路扛 CPU+显卡（占整机 90% 功耗），单路最大电流 &#x3D; 标称瓦数 ÷ 12——549 的 850W 金牌单路 70A，带 5070Ti 绰绰有余；</li>
+<li>加分项：全日系电容、十年质保——不是玄学，是电解电容寿命直接决定电源寿命。</li>
+</ol>
+<h2 id="8-显示器：性能的最后一块拼图"><a href="#8-显示器：性能的最后一块拼图" class="headerlink" title="8. 显示器：性能的最后一块拼图"></a>8. 显示器：性能的最后一块拼图</h2><ol>
+<li><p><strong>被忽略的事实</strong>：整机再强，输出都卡在显示器上——60Hz 屏配 4090 只显示 60 帧；</p>
+</li>
+<li><p><strong>接口带宽对照</strong>（高刷高分的前提）：</p>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>带宽</th>
+<th>能带什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HDMI 2.0</td>
+<td>18 Gbps</td>
+<td>4K@60 &#x2F; 2K@144</td>
+</tr>
+<tr>
+<td>DP 1.4</td>
+<td>26 Gbps</td>
+<td>4K@120（DSC 压缩 4K@144）</td>
+</tr>
+<tr>
+<td>HDMI 2.1 &#x2F; DP 2.1</td>
+<td>48&#x2F;54+ Gbps</td>
+<td>4K@144+ 无压力</td>
+</tr>
+</tbody></table>
+<p> 买了 2K 180Hz 屏结果插了 HDMI 2.0 线只有 144Hz——线材是隐形瓶颈；</p>
+</li>
+<li><p><strong>VRR（G-Sync&#x2F;FreeSync）</strong>：让显示器刷新率跟随显卡输出浮动，帧数波动不撕裂不卡顿——<strong>和帧生成是天作之合</strong>（低帧下插帧+VRR 补齐观感）；</p>
+</li>
+<li><p>响应时间看 <strong>GtG 1ms 级</strong>就够电竞；HDR 看有没有真分区背光（MiniLED），标 HDR400 的都是假 HDR。</p>
+</li>
+</ol>
+<h2 id="9-瓶颈分析：谁在拖后腿"><a href="#9-瓶颈分析：谁在拖后腿" class="headerlink" title="9. 瓶颈分析：谁在拖后腿"></a>9. 瓶颈分析：谁在拖后腿</h2><ol>
+<li><strong>游戏内一秒判断法</strong>（MSI Afterburner 悬浮监测）：<ol>
+<li><strong>GPU 占用 97-99%</strong> → 显卡瓶颈，正常状态（钱花在刀刃上）；</li>
+<li><strong>GPU 占用 &lt;80% 且帧数不满</strong> → CPU 瓶颈（或内存&#x2F;后台拖累）；</li>
+<li><strong>GPU 满但帧数低 + 显存爆</strong> → 降材质&#x2F;分辨率；</li>
+</ol>
+</li>
+<li><strong>分辨率与瓶颈的关系</strong>：分辨率越高 GPU 负担越重、越容易 GPU 瓶颈——所以<strong>1080P 高刷最吃 CPU（水桶短板常在 U）、4K 随便什么 U 都先显卡瓶颈</strong>。这就是”4K 下 12400F 和 9800X3D 只差 5%”的原理；</li>
+<li>监测工具全家桶：任务管理器（入门）、<strong>HWiNFO64</strong>（专业传感器）、Afterburner（游戏内叠加）、3DMark（压力测试跑分）。</li>
+</ol>
+<h2 id="10-进阶装机流程（从点亮到交付）"><a href="#10-进阶装机流程（从点亮到交付）" class="headerlink" title="10. 进阶装机流程（从点亮到交付）"></a>10. 进阶装机流程（从点亮到交付）</h2><ol>
+<li><strong>装机顺序</strong>（比小白篇细）：机箱装电源 → 主板装上 CPU&#x2F;内存&#x2F;M.2（机箱外装最顺手）→ 散热器 → 整板入箱 → 显卡最后（防压弯已装好的东西）；</li>
+<li><strong>点亮最小系统</strong>（排障神器）：主板+CPU+单根内存+电源，短接开机针——不通电就亮不了，先排除主板&#x2F;CPU&#x2F;内存&#x2F;电源四大件故障再装进机箱，<strong>省得装完黑屏再全部拆出来</strong>；</li>
+<li>装系统三件套：官网下 Win11 镜像 + 微 PE&#x2F;Rufus 做 U 盘启动盘 + 装完只从<strong>硬件官网</strong>下驱动（不要驱动精灵全家桶）；</li>
+<li><strong>烤机验证清单</strong>（交付前必做）：<ol>
+<li>CPU：单烤 FPU 15 分钟看温度&#x2F;功耗墙；</li>
+<li>显卡：3DMark 压力测试 97%+ 通过；</li>
+<li>内存：MemTest86 跑 4 轮（内存错误 &#x3D; 随机蓝屏的万恶之源）；</li>
+</ol>
+</li>
+<li>理线影响风道：电源线捆扎离风道远点，海景房记得背板走线。</li>
+</ol>
+<h2 id="11-进阶玩家的快乐与坑"><a href="#11-进阶玩家的快乐与坑" class="headerlink" title="11. 进阶玩家的快乐与坑"></a>11. 进阶玩家的快乐与坑</h2><ol>
+<li><strong>值得折腾的</strong>：降压调优（免费降温）、XMP&#x2F;EXPO（免费性能）、风扇曲线（免费安静）、风扇灯同步（免费颜值）；</li>
+<li><strong>不值得折腾的</strong>：CPU 超频（收益 3% 风险 100%）、高频内存（6000 以上收益递减）、5.0 SSD（游戏无感）；</li>
+<li><strong>二手淘货进阶</strong>：CPU 最稳（很难坏）；显卡验矿三查——PCB 发黄、螺丝掉漆、显存温度压测；内存条验假货跑 MemTest；</li>
+<li>最后一条军规：<strong>折腾前记下 BIOS 原始设置</strong>（拍照），翻车了一键还原。</li>
+</ol>
+<blockquote>
+<p>配套阅读：入门概念与 2026 年 12 月行情价位见《电脑基础与装机指南（小白版）》。</p>
+</blockquote>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" class="print-no-link">#计算机基础</a>
+      
+        <a href="/tags/%E7%A1%AC%E4%BB%B6/" class="print-no-link">#硬件</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>电脑进阶：看懂数字背后的原理</div>
+      <div>https://easywz.github.io/2026/12/08/Resources/computerDeep/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>汪邹</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>更新于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="/vendor/nprogress/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="/vendor/nprogress/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="/vendor/jquery/jquery.min.js" ></script>
+<script  src="/vendor/bootstrap/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="/vendor/typed/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<!-- hexo injector body_end start --><script src="/js/scrollTop.js"></script><!-- hexo injector body_end end --></body>
+</html>
